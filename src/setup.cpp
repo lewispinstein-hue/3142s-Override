@@ -16,16 +16,17 @@ pros::MotorGroup rightDrivetrain(
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 
 // {right, left}
-pros::MotorGroup dr4bMech({-12, 1}, pros::MotorGears::invalid,
-                        pros::MotorUnits::degrees);
+pros::MotorGroup liftMech(
+  {-12, 1},
+  pros::MotorGears::red,
+  pros::MotorUnits::degrees
+);
 
 pros::Motor claw(
   -20,
   pros::v5::MotorGears::red,
   pros::v5::MotorUnits::degrees
 );
-
-pros::Distance clawDistance(15); 
 
 pros::Motor toggle(
   4,

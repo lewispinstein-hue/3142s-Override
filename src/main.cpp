@@ -1,20 +1,20 @@
 #include "./../include/setup.hpp"
 #include "lemlib/chassis/chassis.hpp"
 
-void initializeDr4bDebug() {
+void initializeLiftDebug() {
   mvlib::Logger& logger = mvlib::Logger::getInstance();
-  logger.watch("DR4B Temp", LogLevel::INFO, WatchMode::onInterval, 5_mvS, 
-  [&]() { return (dr4bMech.get_temperature(0) + dr4bMech.get_temperature(1)) / 2; },
+  logger.watch("LIFT Temp", LogLevel::INFO, WatchMode::onInterval, 5_mvS, 
+  [&]() { return (liftMech.get_temperature(0) + liftMech.get_temperature(1)) / 2; },
   mvlib::LevelOverride<double>{
     .elevatedLevel = LogLevel::WARN,
     .predicate = PREDICATE(v > 45)
   });
 
-  logger.watch("DR4B Watts", LogLevel::INFO, WatchMode::onInterval, 250_mvMs, 
-  [&]() { return dr4bMech.get_power(0) + dr4bMech.get_power(1); });
+  logger.watch("LIFT Watts", LogLevel::INFO, WatchMode::onInterval, 250_mvMs, 
+  [&]() { return liftMech.get_power(0) + liftMech.get_power(1); });
 
-  logger.watch("DR4B height", LogLevel::INFO, WatchMode::onInterval, 250_mvMs,
-  [&]() { return (dr4bMech.get_position(0) + dr4bMech.get_position(1)) / 2; });
+  logger.watch("LIFT height", LogLevel::INFO, WatchMode::onInterval, 250_mvMs,
+  [&]() { return (liftMech.get_position(0) + liftMech.get_position(1)) / 2; });
 }
 
 void captureBoomerang(const char* runId,
@@ -32,7 +32,7 @@ void initialize() {
   leftDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
   rightDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
   claw.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-  // initializeLiftHeight();
+  initializeLiftHeight();
   auto& logger = mvlib::Logger::getInstance();
 
   logger.setRobot({
@@ -47,7 +47,7 @@ void initialize() {
   logger.setBuildDate(__DATE__);
   logger.setMinLogLevel(LogLevel::DEBUG);
   // logger.setDefaultWatches({true, true, true});
-  // initializeDr4bDebug();
+  // initializeLiftDebug();
   logger.setLoggingLocation("/DemoRouteFromRobot.log", 
     MissingFolderPolicy::useRoot, 
     ExistingFilePolicy::overwrite);
@@ -56,8 +56,8 @@ void initialize() {
   chassis.setPose(0, 0, 0);
   logger.start();
 
-  // logger.watch("DR4b Motor Amps", LogLevel::INFO, WatchMode::onInterval, 150_mvMs, 
-  //   [&]() { return dr4bMech.get_current_draw(); });
+  // logger.watch("Lift Motor Amps", LogLevel::INFO, WatchMode::onInterval, 150_mvMs, 
+  //   [&]() { return liftMech.get_current_draw(); });
 
 
   logger.watch("Claw State", LogLevel::INFO, WatchMode::onChange, 250_mvMs, 
@@ -70,9 +70,9 @@ void initialize() {
         default: return "Unknown";
       }
   });
-
-  // logger.watch("DR4B height", LogLevel::INFO, WatchMode::onInterval, 100_mvMs,
-  // [&]() { return (dr4bMech.get_position(0) + dr4bMech.get_position(1)) / 2; });
+initializeLiftDebug();
+  // logger.watch("LIFT height", LogLevel::INFO, WatchMode::onInterval, 100_mvMs,
+  // [&]() { return (liftMech.get_position(0) + liftMech.get_position(1)) / 2; });
 }
 
 /**
@@ -219,9 +219,9 @@ void opcontrol() {
   // pros::delay(1000);
   // chassis.moveToPoint(36, 36, 10000);
   // MotionViewAuton();
-
+  moveLiftToPos(0, 10000, true);
   while (true) {
-    dr4bHandle();
+    liftHandle();
     controllerClawHandle();
     handleToggle();
     control::updateDrive(config);

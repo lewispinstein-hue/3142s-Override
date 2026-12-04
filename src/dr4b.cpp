@@ -1,43 +1,57 @@
 #include "./../include/setup.hpp"
+#include "lemlib/exitcondition.hpp"
 #include "pros/motors.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <optional>
 
 namespace {
-float dr4bManualPower = 0;
-uint32_t dr4bLastUpdateMs = 0;
-bool dr4bManualActive = false;
+float liftManualPower = 0;
+uint32_t liftLastUpdateMs = 0;
+bool liftManualActive = false;
 
 float slewLiftPower(float target, float elapsedSeconds) {
   // Stop immediately on release; never let the ramp defeat a lower height cap.
-  if (target == 0) return dr4bManualPower = 0;
+  if (target == 0) return liftManualPower = 0;
 
-  const bool reversing = dr4bManualPower * target < 0;
-  const float direction = reversing ? dr4bManualPower : target;
-  const float rate = direction > 0 ? dr4bRaiseSlew : dr4bLowerSlew;
+  const bool reversing = liftManualPower * target < 0;
+  const float direction = reversing ? liftManualPower : target;
+  const float rate = direction > 0 ? liftRaiseSlew : liftLowerSlew;
   const float step = rate <= 0 ? 254.0f : rate * elapsedSeconds;
   // On a reversal, ramp to zero before accelerating in the other direction.
   const float nextTarget = reversing ? 0 : target;
-  dr4bManualPower += std::clamp(nextTarget - dr4bManualPower, -step, step);
-  if (!reversing && target > 0) dr4bManualPower = std::min(dr4bManualPower, target);
-  if (!reversing && target < 0) dr4bManualPower = std::max(dr4bManualPower, target);
-  return dr4bManualPower;
+  liftManualPower += std::clamp(nextTarget - liftManualPower, -step, step);
+  if (!reversing && target > 0) liftManualPower = std::min(liftManualPower, target);
+  if (!reversing && target < 0) liftManualPower = std::max(liftManualPower, target);
+  return liftManualPower;
+}
+
+constexpr float staticLiftHeight = 14 + 2.86;
+constexpr float stageLength = 11;
+constexpr float stageLengthOffset = 1.5;
+constexpr float clawOffset = 0;
+constexpr float gearboxHeight = 5;
+constexpr float maxLiftAngle = 170.5;
+const float maxLiftHeightIn = 
+  staticLiftHeight + gearboxHeight + clawOffset +
+  fabs(stageLength * std::cos(maxLiftAngle * M_PI / 180)) +
+  fabs((stageLength + stageLengthOffset) * std::cos(maxLiftAngle * M_PI / 180));
+
+float getLiftHeight(bool inches = false) {
+  float avgHeight = (liftMech.get_position(0) + liftMech.get_position(1)) / 2;
+  if (inches) return 1 / (liftStartingHeight / (liftStartingHeight - avgHeight)) * maxLiftHeightIn;
+  return avgHeight;
 }
 
 std::optional<uint32_t> lastScoreMs;
 constexpr uint32_t kScoreCooldownMs = 200; // Debounce between successful scores
 constexpr double kScoreMinLiftHeight = -1075; // Min height for macro to engage
 
-constexpr int kDistanceReadingMax = 180; // Highest valid reading to detect pins
-constexpr int kDistanceReadingReleaseMax = 45; // Highest claw open reading
-constexpr int kDistanceReadingReleaseMin = 15; // Lowest claw open reading
-constexpr int kDistanceReadingReleaseTarget =
-    (kDistanceReadingReleaseMax - kDistanceReadingReleaseMin) /
-    2;                                  // Target open reading
-constexpr int kDistanceReadingMin = 10; // Lowest valid reading to detect pins
-constexpr int kDistanceNoDetect = 9999; // No object detected (from PROS)
+float prevAvgVelocity{};
+float prevAvgAmps{};
+uint32_t lastUpdateTime{};
 
 // Update the lift once and report whether it is in position to release the score.
 bool updateScoreLift() {
@@ -48,55 +62,54 @@ bool updateScoreLift() {
     lastScoreMs.reset();
   }
 
-  const auto sensorValue = clawDistance.get_distance();
-  const double liftHeight = (dr4bMech.get_position(0) + dr4bMech.get_position(1)) / 2;
-  // A nearby reading at the bottom of travel can look like a scoring target.
-  if (liftHeight < kScoreMinLiftHeight && sensorValue >= 1 && sensorValue <= kDistanceReadingMax) {
-    dr4bMech.move_velocity(0);
-    return false;
-  }
+  uint32_t deltaTime = pros::millis() - lastUpdateTime;
 
-  bool liftWithinRange = sensorValue > kDistanceReadingMin &&
-                         sensorValue < kDistanceReadingMax &&
-                         sensorValue != kDistanceNoDetect;
+  const float avgVelocity =
+    (liftMech.get_actual_velocity(0) +
+     liftMech.get_actual_velocity(1)) / 2;
+  const float avgAmps =
+    ((float)liftMech.get_current_draw(0) +
+     (float)liftMech.get_current_draw(1)) / 2;
 
-  bool liftWithinReleaseRange = sensorValue > kDistanceReadingReleaseMin &&
-                                sensorValue < kDistanceReadingReleaseMax &&
-                                liftWithinRange;
-  if (liftWithinReleaseRange) {
-    // Hold the lift in place while the claw releases the score.
-    dr4bMech.move_velocity(0);
-    dr4bMech.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+  const float liftHeight = getLiftHeight();
+
+  bool velocitySpike = false;
+  bool ampSpike = false;
+  bool wattSpike = false;
+
+  if ((prevAvgVelocity - avgVelocity) > prevAvgVelocity * 0.075) velocitySpike = true;
+  if ((avgAmps - prevAvgAmps) > prevAvgAmps * 0.125) ampSpike = true;
+  if (fabs(prevAvgVelocity * prevAvgAmps - avgVelocity * avgAmps) >
+       prevAvgVelocity * prevAvgAmps * 0.13) wattSpike = true;
+
+  if (velocitySpike)
+    logger.info("Velocity spike. Prev vel: %.1f, Cur vel: %.1f", prevAvgVelocity, avgVelocity);
+  if (ampSpike)
+    logger.info("Amp spike. Prev amp: %.1f, Cur amp: %.1f", prevAvgAmps, avgAmps);
+  if (wattSpike)
+    logger.info("Velocity spike. Prev watts: %.1f, Cur watts: %.1f",
+                prevAvgVelocity * prevAvgAmps, avgVelocity * avgAmps);
+
+  if (velocitySpike || ampSpike || wattSpike) {
+    logger.info("Lift stopping");
     return true;
   }
 
-  if (sensorValue < kDistanceReadingMax) {
-    // Lift is in detectable range of target, slow down if overspeed
-    dr4bMech.move_velocity(dr4bMech.get_actual_velocity() > 0 ? -10 : 20);
-    logger.info("Score macro in range, slowing down");
-    return false;
-  }
-
-  if (!liftWithinRange && sensorValue > kDistanceReadingMax) {
-    // Lift is above target, lower
-    dr4bMech.move_velocity(-40);
-    logger.info("Score macro lowering fullspeed");
-    return false;
-  }
-
-  dr4bMech.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
+  prevAvgVelocity = avgVelocity;
+  prevAvgAmps = avgAmps;
+  lastUpdateTime = pros::millis();
   return false;
 }
 } // namespace
 
 void liftScoreMacro(uint32_t timeoutMs) {
   if (timeoutMs == 0 && !controller.get_digital(DIGITAL_A)) {
-    dr4bMech.move_velocity(0);
+    liftMech.move_velocity(0);
     return;
   }
 
   const auto start = pros::millis();
-  if (timeoutMs != 0) dr4bMech.move_velocity(0);
+  if (timeoutMs != 0) liftMech.move_velocity(0);
   do {
     const bool readyToScore = updateScoreLift();
     const auto elapsed = pros::millis() - start;
@@ -104,8 +117,10 @@ void liftScoreMacro(uint32_t timeoutMs) {
     const bool canOpenClaw = timeoutMs == 0 ||
         (elapsed < timeoutMs && kClawOpenTimeMs <= timeoutMs - elapsed);
     if (readyToScore && canOpenClaw) {
-      openClaw();
       lastScoreMs = pros::millis();
+      liftMech.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
+      liftMech.brake();
+      openClaw();
       mvlib::Logger::getInstance().info("Score macro finished scoring");
       return;
     }
@@ -115,64 +130,107 @@ void liftScoreMacro(uint32_t timeoutMs) {
     pros::delay(std::min<uint32_t>(10, timeoutMs - elapsed));
   } while (pros::millis() - start < timeoutMs);
 
-  dr4bMech.move_velocity(0);
+  liftMech.move_velocity(0);
 }
 
-void dr4bHandle() {
+void moveLiftToPos(float height, uint32_t timeout, bool async) {
+  static auto& logger = mvlib::Logger::getInstance();
+
+  if (async) {
+    pros::Task _([&]() {
+      moveLiftToPos(height, timeout, false);
+    });
+    pros::delay(10); // delay to give the task time to start
+    return;
+  }
+
+
+  const uint32_t startTime = pros::millis();
+  height = std::clamp(height, 0.0f, maxLiftHeightIn);
+
+  do {
+    const float liftHeightIn = getLiftHeight(true);
+    const float delta = height - liftHeightIn;
+    logger.info("Lift Height In: %.1f", liftHeightIn);
+    if (height == 0) {
+      constexpr float maxLowerSpeed = 800;
+      float speedMultiplier = (liftHeightIn + maxLiftHeightIn) / maxLiftHeightIn;
+      float motorPower =
+        std::clamp((float)pow(speedMultiplier - 1, speedMultiplier * 2) * maxLowerSpeed,
+                   25.0f, maxLowerSpeed);
+
+      liftMech.move(-motorPower);
+      logger.info("Motor Power: %.1f", motorPower);
+      continue;
+    }
+
+    const float motorPower = liftPID.update(delta);
+    liftMech.move(motorPower);
+    if (delta <= 0.5) break;
+
+    pros::delay(15);
+  } while (pros::millis() - startTime < timeout);
+
+  logger.info("moveLiftToPos finished. Duration: %u, Target height: %.1f, Ending height: %.1f",
+              pros::millis() - startTime, height, getLiftHeight(true));
+  liftMech.move(0); // Clear any residual movement when movement ends expires
+}
+
+void liftHandle() {
   const auto now = pros::millis();
   // Reset after inactivity, and cap dt so a delayed loop cannot skip the ramp.
-  const bool freshStart = !dr4bManualActive || now - dr4bLastUpdateMs > 100;
+  const bool freshStart = !liftManualActive || now - liftLastUpdateMs > 100;
   const float elapsedSeconds = freshStart ? 0.01f :
-      std::min(now - dr4bLastUpdateMs, uint32_t{50}) / 1000.0f;
-  if (freshStart) dr4bManualPower = 0;
-  dr4bLastUpdateMs = now;
+      std::min(now - liftLastUpdateMs, uint32_t{50}) / 1000.0f;
+  if (freshStart) liftManualPower = 0;
+  liftLastUpdateMs = now;
 
   const bool raising = controller.get_digital(DIGITAL_R1);
   const bool lowering = controller.get_digital(DIGITAL_R2);
   const bool slowLower = controller.get_digital(DIGITAL_B);
 
   if (!raising && !lowering && !slowLower) {
-    dr4bManualActive = false;
-    dr4bManualPower = 0;
-    dr4bMech.move(0);
+    liftManualActive = false;
+    liftManualPower = 0;
+    liftMech.move(0);
     liftScoreMacro();
     return;
   }
-  dr4bManualActive = true;
+  liftManualActive = true;
 
-  float targetPower = dr4bLowerPower;
-  dr4bMech.set_current_limit_all(2500);
+  float targetPower = liftLowerPower;
+  liftMech.set_current_limit_all(2500);
   if (raising) {
     // Homing sets the top to zero, so distance remaining is -position.
-    const double position = (dr4bMech.get_position(0) + dr4bMech.get_position(1)) / 2;
+    const float position = getLiftHeight();
     if (!std::isfinite(position)) {
-      dr4bManualPower = 0;
-      dr4bMech.move(0);
+      liftManualPower = 0;
+      liftMech.move(0);
       return;
     }
-    const float distanceToTop = dr4bMaxHeight - position;
-    const float speedFactor = std::clamp(distanceToTop / dr4bSlowdownDistance, 0.0f, 1.0f);
-    targetPower = dr4bRaiseMinPower +
-        (dr4bRaiseMaxPower - dr4bRaiseMinPower) * speedFactor;
+    const float distanceToTop = liftMaxHeight - position;
+    const float speedFactor = std::clamp(distanceToTop / liftSlowdownDistance, 0.0f, 1.0f);
+    targetPower = liftRaiseMinPower +
+        (liftRaiseMaxPower - liftRaiseMinPower) * speedFactor;
   } else if (slowLower) {
-    dr4bMech.set_current_limit_all(1100);
-    dr4bMech.move(slewLiftPower(-127, elapsedSeconds));
+    liftMech.set_current_limit_all(1100);
+    liftMech.move(slewLiftPower(-127, elapsedSeconds));
     return;
   }
-  dr4bMech.move(slewLiftPower(targetPower, elapsedSeconds));
+  liftMech.move(slewLiftPower(targetPower, elapsedSeconds));
 }
 
 void initializeLiftHeight() {
-  dr4bMech.move_voltage(7000);
+  liftMech.move_voltage(7000);
   pros::delay(100); // let lift start moving
 
-  while (dr4bMech.get_actual_velocity(0) > 5) {
-    if (!std::isfinite(dr4bMech.get_actual_velocity(0))) break;
+  while (liftMech.get_actual_velocity(0) > 5) {
+    if (!std::isfinite(liftMech.get_actual_velocity(0))) break;
 
     // Wait until lift is done moving up
     pros::delay(20);
   }
   pros::delay(100); // Let motors relax before taring
-  dr4bMech.tare_position_all();
-  dr4bMech.move_voltage(0);
+  liftMech.tare_position_all();
+  liftMech.move_voltage(0);
 }

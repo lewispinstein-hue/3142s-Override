@@ -39,17 +39,10 @@ void relaxClaw() {
 
 void setClawAction(ClawState action) {
   switch (action) {
-    case ClawState::OPEN:
-      openClaw();
-      break;
-    case ClawState::CLOSED:
-      closeClaw();
-      break;
-    case ClawState::RELAXED:
-      relaxClaw();
-      break;
-    default:
-      break;
+    case ClawState::OPEN:    openClaw();  break;
+    case ClawState::CLOSED:  closeClaw(); break;
+    case ClawState::RELAXED: relaxClaw(); break;
+    default: break;
   }
 }
 

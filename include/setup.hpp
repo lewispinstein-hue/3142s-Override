@@ -33,11 +33,10 @@ void handleToggle();
 ToggleState getToggleState();
 void setToggleState(ToggleState state);
 
-extern pros::MotorGroup dr4bMech;
+extern pros::MotorGroup liftMech;
 extern pros::Motor claw;
-extern pros::Distance clawDistance;
 
-void dr4bHandle();
+void liftHandle();
 void initializeLiftHeight();
 // Zero runs one step gated by A. A positive timeout in milliseconds runs without A.
 void liftScoreMacro(uint32_t timeoutMs = 0);
@@ -71,20 +70,24 @@ enum class LiftHeightSteps {
 };
 
 // Encoder degrees after initializeLiftHeight() homes and tares at the TOP.
-constexpr float dr4bStartingHeight = -1160;
-constexpr float dr4bMaxHeight = 0;
+constexpr float liftStartingHeight = -210;
+constexpr float liftMaxHeight = 0;
+
+// Lift is only ever raised using PID, so only one is needed
+extern lemlib::PID liftPID;
+void moveLiftToPos(float height, uint32_t timeout = UINT32_MAX, bool async = false);
 
 // Manual lift tuning. Slow down over the final 400 motor degrees of travel.
-constexpr float dr4bSlowdownDistance = 400;
-constexpr float dr4bRaiseMaxPower = 120;
-constexpr float dr4bRaiseMinPower = 60;
-constexpr float dr4bLowerPower = -80;
+constexpr float liftSlowdownDistance = 400;
+constexpr float liftRaiseMaxPower = 120;
+constexpr float liftRaiseMinPower = 60;
+constexpr float liftLowerPower = -80;
 // Motor power units per second (0 disables slew for that direction).
 // At the normal 10 ms loop, these allow changes of 4 up / 6 down.
-constexpr float dr4bRaiseSlew = 400;
-constexpr float dr4bLowerSlew = 600;
+constexpr float liftRaiseSlew = 400;
+constexpr float liftLowerSlew = 600;
 
-constexpr std::pair<float, LiftHeightSteps> dr4bHeightSteps[] = {
+constexpr std::pair<float, LiftHeightSteps> liftHeightSteps[] = {
   { -1160, LiftHeightSteps::MatchLoad },
   { -1160, LiftHeightSteps::Floor },
 
@@ -96,7 +99,4 @@ constexpr std::pair<float, LiftHeightSteps> dr4bHeightSteps[] = {
   { -445, LiftHeightSteps::NeutralGoal4 }
 };
 
-// Lift is only ever lowered using PID, so only one is needed
-extern lemlib::PID liftPID;
-
-extern void MotionViewAuton();
+extern void RightSideMatch();

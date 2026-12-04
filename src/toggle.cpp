@@ -19,5 +19,5 @@ ToggleState getToggleState() {
 
 void setToggleState(ToggleState state) {
   currentToggleState = state;
-  toggle.move(currentToggleState == ToggleState::SPINNING ? 90 : 0);
+  toggle.move(currentToggleState == ToggleState::SPINNING ? 127 : 0);
 }
