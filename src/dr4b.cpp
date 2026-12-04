@@ -1,5 +1,4 @@
 #include "./../include/setup.hpp"
-#include "lemlib/exitcondition.hpp"
 #include "pros/motors.h"
 #include <algorithm>
 #include <cmath>
@@ -49,9 +48,17 @@ std::optional<uint32_t> lastScoreMs;
 constexpr uint32_t kScoreCooldownMs = 200; // Debounce between successful scores
 constexpr double kScoreMinLiftHeight = -1075; // Min height for macro to engage
 
-float prevAvgVelocity{};
-float prevAvgAmps{};
-uint32_t lastUpdateTime{};
+struct ScoreSample {
+  float downwardSpeed;
+  float current;
+};
+
+struct ScoreAttempt {
+  std::optional<ScoreSample> previousSample;
+  bool contactDetected = false;
+};
+
+ScoreAttempt scoreAttempt;
 
 // Update the lift once and report whether it is in position to release the score.
 bool updateScoreLift() {
@@ -62,54 +69,66 @@ bool updateScoreLift() {
     lastScoreMs.reset();
   }
 
-  uint32_t deltaTime = pros::millis() - lastUpdateTime;
-
-  const float avgVelocity =
-    (liftMech.get_actual_velocity(0) +
-     liftMech.get_actual_velocity(1)) / 2;
-  const float avgAmps =
-    ((float)liftMech.get_current_draw(0) +
-     (float)liftMech.get_current_draw(1)) / 2;
-
-  const float liftHeight = getLiftHeight();
-
-  bool velocitySpike = false;
-  bool ampSpike = false;
-  bool wattSpike = false;
-
-  if ((prevAvgVelocity - avgVelocity) > prevAvgVelocity * 0.075) velocitySpike = true;
-  if ((avgAmps - prevAvgAmps) > prevAvgAmps * 0.125) ampSpike = true;
-  if (fabs(prevAvgVelocity * prevAvgAmps - avgVelocity * avgAmps) >
-       prevAvgVelocity * prevAvgAmps * 0.13) wattSpike = true;
-
-  if (velocitySpike)
-    logger.info("Velocity spike. Prev vel: %.1f, Cur vel: %.1f", prevAvgVelocity, avgVelocity);
-  if (ampSpike)
-    logger.info("Amp spike. Prev amp: %.1f, Cur amp: %.1f", prevAvgAmps, avgAmps);
-  if (wattSpike)
-    logger.info("Velocity spike. Prev watts: %.1f, Cur watts: %.1f",
-                prevAvgVelocity * prevAvgAmps, avgVelocity * avgAmps);
-
-  if (velocitySpike || ampSpike || wattSpike) {
-    logger.info("Lift stopping");
+  if (scoreAttempt.contactDetected) {
+    liftMech.move_velocity(0);
     return true;
   }
 
-  prevAvgVelocity = avgVelocity;
-  prevAvgAmps = avgAmps;
-  lastUpdateTime = pros::millis();
+  const float avgVelocity =
+      (liftMech.get_actual_velocity(0) + liftMech.get_actual_velocity(1)) / 2;
+  const auto current0 = liftMech.get_current_draw(0);
+  const auto current1 = liftMech.get_current_draw(1);
+  if (!std::isfinite(avgVelocity) || current0 == PROS_ERR || current1 == PROS_ERR ||
+      current0 < 0 || current1 < 0) {
+    scoreAttempt = {};
+    liftMech.move_velocity(0);
+    return false;
+  }
+
+  const ScoreSample sample {
+      std::max(-avgVelocity, 0.0f),
+      (static_cast<float>(current0) + static_cast<float>(current1)) / 2
+  };
+
+  // The first sample seeds the baseline. Compare only after downward motion
+  // has been observed, so startup current and acceleration cannot score.
+  if (scoreAttempt.previousSample && scoreAttempt.previousSample->downwardSpeed > 0) {
+    const auto& previous = *scoreAttempt.previousSample;
+    const bool velocitySpike =
+        previous.downwardSpeed - sample.downwardSpeed > previous.downwardSpeed * 0.075;
+    const bool ampSpike = sample.current - previous.current > previous.current * 0.125;
+    const float previousProduct = previous.downwardSpeed * previous.current;
+    const float currentProduct = sample.downwardSpeed * sample.current;
+    const bool productDrop = previousProduct - currentProduct > previousProduct * 0.13;
+
+    if (velocitySpike && (ampSpike || productDrop)) {
+      scoreAttempt.contactDetected = true;
+      liftMech.move_velocity(0);
+      logger.info("Lift contact. Speed: %.1f -> %.1f, Current: %.1f -> %.1f",
+                  previous.downwardSpeed, sample.downwardSpeed, previous.current, sample.current);
+      return true;
+    }
+  }
+
+  scoreAttempt.previousSample = sample;
+  liftMech.move(-50);
   return false;
 }
 } // namespace
 
 void liftScoreMacro(uint32_t timeoutMs) {
   if (timeoutMs == 0 && !controller.get_digital(DIGITAL_A)) {
+    scoreAttempt = {};
     liftMech.move_velocity(0);
     return;
   }
 
   const auto start = pros::millis();
-  if (timeoutMs != 0) liftMech.move_velocity(0);
+  if (timeoutMs != 0) {
+    scoreAttempt = {};
+    liftMech.move_velocity(0);
+  }
+
   do {
     const bool readyToScore = updateScoreLift();
     const auto elapsed = pros::millis() - start;
@@ -117,10 +136,11 @@ void liftScoreMacro(uint32_t timeoutMs) {
     const bool canOpenClaw = timeoutMs == 0 ||
         (elapsed < timeoutMs && kClawOpenTimeMs <= timeoutMs - elapsed);
     if (readyToScore && canOpenClaw) {
-      lastScoreMs = pros::millis();
       liftMech.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
       liftMech.brake();
       openClaw();
+      lastScoreMs = pros::millis();
+      scoreAttempt = {};
       mvlib::Logger::getInstance().info("Score macro finished scoring");
       return;
     }
@@ -130,6 +150,7 @@ void liftScoreMacro(uint32_t timeoutMs) {
     pros::delay(std::min<uint32_t>(10, timeoutMs - elapsed));
   } while (pros::millis() - start < timeoutMs);
 
+  scoreAttempt = {};
   liftMech.move_velocity(0);
 }
 
@@ -137,7 +158,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
   static auto& logger = mvlib::Logger::getInstance();
 
   if (async) {
-    pros::Task _([&]() {
+    pros::Task _([=]() {
       moveLiftToPos(height, timeout, false);
     });
     pros::delay(10); // delay to give the task time to start
@@ -152,6 +173,10 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
     const float liftHeightIn = getLiftHeight(true);
     const float delta = height - liftHeightIn;
     logger.info("Lift Height In: %.1f", liftHeightIn);
+
+    if (fabs(delta) <= 0.5) break;
+    pros::delay(15);
+
     if (height == 0) {
       constexpr float maxLowerSpeed = 800;
       float speedMultiplier = (liftHeightIn + maxLiftHeightIn) / maxLiftHeightIn;
@@ -166,9 +191,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
 
     const float motorPower = liftPID.update(delta);
     liftMech.move(motorPower);
-    if (delta <= 0.5) break;
 
-    pros::delay(15);
   } while (pros::millis() - startTime < timeout);
 
   logger.info("moveLiftToPos finished. Duration: %u, Target height: %.1f, Ending height: %.1f",
@@ -192,11 +215,11 @@ void liftHandle() {
   if (!raising && !lowering && !slowLower) {
     liftManualActive = false;
     liftManualPower = 0;
-    liftMech.move(0);
     liftScoreMacro();
     return;
   }
   liftManualActive = true;
+  scoreAttempt = {};
 
   float targetPower = liftLowerPower;
   liftMech.set_current_limit_all(2500);
