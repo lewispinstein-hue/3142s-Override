@@ -41,6 +41,16 @@ void initializeLiftHeight();
 // Zero runs one step gated by A. A positive timeout in milliseconds runs without A.
 void liftScoreMacro(uint32_t timeoutMs = 0);
 
+struct ScoreSample {
+  float downwardSpeed = 0;
+  float current = 0;
+};
+
+// A synchronized copy of the most recent valid scoring-controller sample.
+ScoreSample getScoreSample();
+float getLiftHeightInches();
+void initializeDebugWatches();
+
 constexpr uint32_t kClawOpenTimeMs = 150;
 void openClaw();
 void closeClaw();

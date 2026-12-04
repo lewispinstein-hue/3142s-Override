@@ -292,6 +292,10 @@ private:
   std::map<TextOrigin, TextBuffer> textBuffers;
   uint64_t renderSequence = 0;
   pros::Mutex sharedMutex;
+  // Retain a partially completed tap across timed waits and page refreshes.
+  int lastBottomReleaseCount = -1;
+  int bottomTouchX = -1;
+  int bottomTouchY = -1;
 
   void clearScreenLocked();
   static std::size_t longestLineLength(const std::vector<std::string> &lines);

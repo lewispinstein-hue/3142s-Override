@@ -190,7 +190,8 @@ void Logger::start() {
               m_lastTerminalFlush = now;
             }
           }
-          pros::Task::delay_until(&now, 40);
+          // Service watches configured for 20 ms intervals.
+          pros::Task::delay_until(&now, 20);
         }
       },
       TASK_PRIORITY_DEFAULT, TASK_STACK_DEPTH_DEFAULT, "MVLib Logger");

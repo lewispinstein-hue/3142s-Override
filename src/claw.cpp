@@ -1,14 +1,15 @@
 #include "./../include/setup.hpp"
 #include "pros/rtos.h"
+#include <atomic>
 #include <cstdlib>
 
-ClawState currentClawState = ClawState::CLOSED;
+std::atomic<ClawState> currentClawState {ClawState::CLOSED};
 ClawState getClawState() {
-  return currentClawState;  
+  return currentClawState.load();
 }
 
 void setClawState(ClawState state) {
-  currentClawState = state;
+  currentClawState.store(state);
 }
 
 constexpr int kClawOpenVelocity = 200;

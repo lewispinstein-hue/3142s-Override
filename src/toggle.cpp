@@ -1,23 +1,23 @@
 #include "./../include/setup.hpp"
 #include "pros/rtos.h"
+#include <atomic>
 #include <cstdlib>
 
 namespace {
-ToggleState currentToggleState = ToggleState::OFF;
+std::atomic<ToggleState> currentToggleState {ToggleState::OFF};
 } // namespace
 
 void handleToggle() {
   if (controller.get_digital_new_press(DIGITAL_X)) {
-    currentToggleState = currentToggleState == ToggleState::SPINNING ? ToggleState::OFF : ToggleState::SPINNING;
-    setToggleState(currentToggleState);
+    setToggleState(getToggleState() == ToggleState::SPINNING ? ToggleState::OFF : ToggleState::SPINNING);
   }
 }
 
 ToggleState getToggleState() {
-  return currentToggleState;
+  return currentToggleState.load();
 }
 
 void setToggleState(ToggleState state) {
-  currentToggleState = state;
-  toggle.move(currentToggleState == ToggleState::SPINNING ? 127 : 0);
+  currentToggleState.store(state);
+  toggle.move(state == ToggleState::SPINNING ? 127 : 0);
 }

@@ -169,9 +169,12 @@ bool Manager::isInside(int px, int py, int bx, int by, int w, int h) {
 ButtonId Manager::waitForBottomButtonTap(uint32_t timeout) {
   if (timeout == 0) return ButtonId::NONE;
 
-  int last_release_count = pros::screen::touch_status().release_count;
+  if (lastBottomReleaseCount == -1)
+    lastBottomReleaseCount = pros::screen::touch_status().release_count;
+  int& last_release_count = lastBottomReleaseCount;
   uint32_t startTime = pros::millis();
-  int final_x = -1, final_y = -1;
+  int& final_x = bottomTouchX;
+  int& final_y = bottomTouchY;
 
   while (pros::millis() - startTime < timeout) {
     pros::screen_touch_status_s touch = pros::screen::touch_status();
@@ -185,13 +188,17 @@ ButtonId Manager::waitForBottomButtonTap(uint32_t timeout) {
     if (touch.release_count > last_release_count) {
       last_release_count = touch.release_count;
       if (final_x != -1 && final_y != -1) {
-        if (isInside(final_x, final_y, getX(ButtonId::LEFT), 
+        const int x = final_x;
+        const int y = final_y;
+        final_x = -1;
+        final_y = -1;
+        if (isInside(x, y, getX(ButtonId::LEFT),
                      BTN_Y, BTN_WIDTH, BTN_HEIGHT))
           return ButtonId::LEFT;
-        if (isInside(final_x, final_y, getX(ButtonId::MIDDLE), 
+        if (isInside(x, y, getX(ButtonId::MIDDLE),
                      BTN_Y, BTN_WIDTH, BTN_HEIGHT))
           return ButtonId::MIDDLE;
-        if (isInside(final_x, final_y, getX(ButtonId::RIGHT), 
+        if (isInside(x, y, getX(ButtonId::RIGHT),
                      BTN_Y, BTN_WIDTH, BTN_HEIGHT))
           return ButtonId::RIGHT;
       }

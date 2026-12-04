@@ -48,10 +48,7 @@ std::optional<uint32_t> lastScoreMs;
 constexpr uint32_t kScoreCooldownMs = 200; // Debounce between successful scores
 constexpr double kScoreMinLiftHeight = -1075; // Min height for macro to engage
 
-struct ScoreSample {
-  float downwardSpeed;
-  float current;
-};
+pros::MutexVar<ScoreSample> latestScoreSample;
 
 struct ScoreAttempt {
   std::optional<ScoreSample> previousSample;
@@ -89,6 +86,7 @@ bool updateScoreLift() {
     std::max(-avgVelocity, 0.0f),
     (static_cast<float>(current0) + static_cast<float>(current1)) / 2
   };
+  *latestScoreSample.lock() = sample;
 
   // The first sample seeds the baseline. Compare only after downward motion
   // has been observed, so startup current and acceleration cannot score.
@@ -115,6 +113,14 @@ bool updateScoreLift() {
   return false;
 }
 } // namespace
+
+ScoreSample getScoreSample() {
+  return *latestScoreSample.lock();
+}
+
+float getLiftHeightInches() {
+  return getLiftHeight(true);
+}
 
 void liftScoreMacro(uint32_t timeoutMs) {
   if (timeoutMs == 0 && !controller.get_digital(DIGITAL_A)) {

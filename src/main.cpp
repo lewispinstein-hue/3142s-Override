@@ -1,22 +1,6 @@
 #include "./../include/setup.hpp"
 #include "lemlib/chassis/chassis.hpp"
 
-void initializeLiftDebug() {
-  mvlib::Logger& logger = mvlib::Logger::getInstance();
-  logger.watch("LIFT Temp", LogLevel::INFO, WatchMode::onInterval, 5_mvS, 
-  [&]() { return (liftMech.get_temperature(0) + liftMech.get_temperature(1)) / 2; },
-  mvlib::LevelOverride<double>{
-    .elevatedLevel = LogLevel::WARN,
-    .predicate = PREDICATE(v > 45)
-  });
-
-  logger.watch("LIFT Watts", LogLevel::INFO, WatchMode::onInterval, 250_mvMs, 
-  [&]() { return liftMech.get_power(0) + liftMech.get_power(1); });
-
-  logger.watch("LIFT height", LogLevel::INFO, WatchMode::onInterval, 250_mvMs,
-  [&]() { return (liftMech.get_position(0) + liftMech.get_position(1)) / 2; });
-}
-
 void captureBoomerang(const char* runId,
                       lemlib::Pose p,
                       int timeoutMs,
@@ -47,32 +31,14 @@ void initialize() {
   logger.setBuildDate(__DATE__);
   logger.setMinLogLevel(LogLevel::DEBUG);
   // logger.setDefaultWatches({true, true, true});
-  // initializeLiftDebug();
   logger.setLoggingLocation("/DemoRouteFromRobot.log", 
     MissingFolderPolicy::useRoot, 
     ExistingFilePolicy::overwrite);
 
   chassis.calibrate();
   chassis.setPose(0, 0, 0);
+  initializeDebugWatches();
   logger.start();
-
-  // logger.watch("Lift Motor Amps", LogLevel::INFO, WatchMode::onInterval, 150_mvMs, 
-  //   [&]() { return liftMech.get_current_draw(); });
-
-
-  logger.watch("Claw State", LogLevel::INFO, WatchMode::onChange, 250_mvMs, 
-    [&]() { 
-      // Convert the ClawState enum to a string
-      switch (getClawState()) {
-        case ClawState::CLOSED: return "Closed";
-        case ClawState::OPEN: return "Open";
-        case ClawState::RELAXED: return "Relaxed";
-        default: return "Unknown";
-      }
-  });
-initializeLiftDebug();
-  // logger.watch("LIFT height", LogLevel::INFO, WatchMode::onInterval, 100_mvMs,
-  // [&]() { return (liftMech.get_position(0) + liftMech.get_position(1)) / 2; });
 }
 
 /**
@@ -152,8 +118,6 @@ control::DriveConfig config{
   .desaturateBias = 0.99
 };
 
-screen::Manager ui;
-
 // Gippity test
 void captureBoomerang(const char* runId,
                       lemlib::Pose p,
@@ -226,9 +190,6 @@ void opcontrol() {
     handleToggle();
     control::updateDrive(config);
 
-    // print pose to screen
-    lemlib::Pose pose = chassis.getPose();
-    pros::screen::print(pros::E_TEXT_SMALL, 10, 10, "X: %.2f | Y: %.2f | Theta: %.2f" , pose.x, pose.y, pose.theta);
     pros::delay(10);
 
   }
