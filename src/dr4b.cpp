@@ -86,8 +86,8 @@ bool updateScoreLift() {
   }
 
   const ScoreSample sample {
-      std::max(-avgVelocity, 0.0f),
-      (static_cast<float>(current0) + static_cast<float>(current1)) / 2
+    std::max(-avgVelocity, 0.0f),
+    (static_cast<float>(current0) + static_cast<float>(current1)) / 2
   };
 
   // The first sample seeds the baseline. Compare only after downward motion

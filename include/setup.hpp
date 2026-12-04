@@ -87,16 +87,5 @@ constexpr float liftLowerPower = -80;
 constexpr float liftRaiseSlew = 400;
 constexpr float liftLowerSlew = 600;
 
-constexpr std::pair<float, LiftHeightSteps> liftHeightSteps[] = {
-  { -1160, LiftHeightSteps::MatchLoad },
-  { -1160, LiftHeightSteps::Floor },
-
-  { -1050, LiftHeightSteps::AllianceGoalEmpty },
-  { NULL, LiftHeightSteps::NeutralGoalEmpty },
-  { -800, LiftHeightSteps::NeutralGoal1 },
-  { -650, LiftHeightSteps::NeutralGoal2 },
-  { -530, LiftHeightSteps::NeutralGoal3 },
-  { -445, LiftHeightSteps::NeutralGoal4 }
-};
 
 extern void RightSideMatch();

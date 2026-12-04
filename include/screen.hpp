@@ -192,7 +192,7 @@ public:
    */
   template <typename... Args>
   void printToScreen(bool clear, uint16_t x, uint16_t y,
-                     const char *format, Args &&...args) {
+                     const char *format, Args&& ...args) {
     MutexGuard m(sharedMutex);
     if (!m.isLocked()) return;
 
