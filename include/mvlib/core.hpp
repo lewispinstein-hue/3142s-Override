@@ -50,7 +50,7 @@
 #include <utility>
 #include <vector>
 
-#define MVLIB_VERSION 30'00'02 // 3.0.2
+#define MVLIB_VERSION 30'00'01 // 3.0.1
 
 namespace mvlib {
 /**
@@ -95,7 +95,7 @@ public:
    * @brief Access the singleton logger instance.
    * \return Reference to the global Logger instance.
    */
-  [[nodiscard]] static Logger &getInstance();
+  [[nodiscard]] static Logger& getInstance();
 
   ~Logger();
 
@@ -208,7 +208,7 @@ public:
    *       the VEX RTC against the consumer project build date instead of
    *       MVLib's archive build date.
    */
-  void setBuildDate(const char *buildDate);
+  void setBuildDate(const char* buildDate);
 
   // ------------------------------------------------------------------------
   // Setup
@@ -301,7 +301,7 @@ public:
    * @endcode
    */
   bool setLoggingLocation(
-      const char *location,
+      const char* location,
       MissingFolderPolicy folderPolicy = MissingFolderPolicy::useRoot,
       ExistingFilePolicy filePolicy = ExistingFilePolicy::automatic);
 
@@ -330,35 +330,35 @@ public:
    * @endcode
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void debug(const char *fmt, ...);
+  void debug(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit info level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void info(const char *fmt, ...);
+  void info(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit warning level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void warn(const char *fmt, ...);
+  void warn(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit error level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void error(const char *fmt, ...);
+  void error(const char* fmt, ...);
 
   /**
    * @copydoc debug
    * @brief Emit fatal level log message.
    */
   _MVLIB_FORMAT_CHECK(2, 3)
-  void fatal(const char *fmt, ...);
+  void fatal(const char* fmt, ...);
 
   // ------------------------------------------------------------------------
   // Waypoints
@@ -515,8 +515,8 @@ public:
   WatchHandle
   watch(const char (&label)[len], LogLevel baseLevel, WatchMode type,
         uint32_t intervalMs, Getter &&getter,
-        LevelOverride<std::decay_t<std::invoke_result_t<Getter &>>> ov = {}) {
-    using T = std::decay_t<std::invoke_result_t<Getter &>>;
+        LevelOverride<std::decay_t<std::invoke_result_t<Getter& >>> ov = {}) {
+    using T = std::decay_t<std::invoke_result_t<Getter& >>;
     static_assert(
         len <= 25,
         "\n\n\n----------------------------------------------------------------"
@@ -532,8 +532,8 @@ public:
 
 private:
   Logger();
-  Logger(const Logger &) = delete;
-  Logger &operator=(const Logger &) = delete;
+  Logger(const Logger& ) = delete;
+  Logger& operator=(const Logger& ) = delete;
 
   /// @brief Background update loop invoked by the logger task.
   void update();
@@ -552,7 +552,7 @@ private:
    * @param level Log level to convert.
    * \return C-string representation of the level.
    */
-  const char *levelToString(LogLevel level) const;
+  const char* levelToString(LogLevel level) const;
 
   /**
    * @struct Watch
@@ -618,7 +618,7 @@ private:
   bool resyncWatchRoster(WatchId id);
 
   /// @brief Emit one watch roster while m_mutex is held.
-  void sendWatchRosterLocked(const InternalWatch &watch);
+  void sendWatchRosterLocked(const InternalWatch& watch);
 
   /// @brief Emit every watch roster while m_mutex is held.
   void sendAllWatchRostersLocked();
@@ -701,7 +701,7 @@ private:
             std::string rawOut = renderValue(evalValue); // Raw eval of getter
 
             // Get label based on predicate
-            const std::string &displayOut =
+            const std::string& displayOut =
                 (tripped && !ov.label.empty()) ? ov.label : labelCopy;
 
             return std::make_tuple(lvl, std::move(rawOut),
@@ -772,10 +772,10 @@ private:
                                                      bool isElevated) const;
 
   /// @brief Find a waypoint without taking m_mutex.
-  InternalWaypoint *m_findWaypointUnlocked(WPId id);
+  InternalWaypoint* m_findWaypointUnlocked(WPId id);
 
   /// @brief Find a const waypoint without taking m_mutex.
-  const InternalWaypoint *m_findWaypointUnlocked(WPId id) const;
+  const InternalWaypoint* m_findWaypointUnlocked(WPId id) const;
 
   /// @brief Re-send the roster entry for a single waypoint.
   bool resyncWaypointRoster(WPId id);
@@ -787,11 +787,11 @@ private:
   void printWaypoints();
 
   /// @brief Write a waypoint creation record to the active SD log.
-  void logWaypointCreatedToSD(const InternalWaypoint &waypoint);
+  void logWaypointCreatedToSD(const InternalWaypoint& waypoint);
 
   /// @brief Emit a waypoint's roster and creation definition while m_mutex is
   ///        held. The caller must have established a terminal session.
-  void sendWaypointMetadataLocked(const InternalWaypoint &waypoint);
+  void sendWaypointMetadataLocked(const InternalWaypoint& waypoint);
 
   /// @brief Start a terminal session before emitting a terminal packet.
   ///
@@ -810,20 +810,20 @@ private:
    *        terminal/SD logging.
    */
   void logMessage(const LogLevel level, detail::LogSource source,
-                  const char *fmt, va_list args);
+                  const char* fmt, va_list args);
 
   /**
    * @brief Overload for logMessage with variable argument list.
    */
   _MVLIB_FORMAT_CHECK(4, 5)
   void logMessage(const LogLevel level, detail::LogSource source,
-                  const char *fmt, ...);
+                  const char* fmt, ...);
 
   /**
    * @brief Write a formatted log line to the SD log file.
    */
   _MVLIB_FORMAT_CHECK(3, 4)
-  void logToSD(const LogLevel level, const char *fmt, ...);
+  void logToSD(const LogLevel level, const char* fmt, ...);
 
   // ------------------------------------------------------------------------
   // Internal state
@@ -844,15 +844,15 @@ private:
   // Timings may be updated while the logger task is running.
   std::atomic<uint32_t> m_sdBufferFlushInterval{1000};
   std::atomic<uint32_t> m_stdoutBufferFlushInterval{400};
-  std::atomic<uint32_t> m_sdPollingRate{80};
-  std::atomic<uint32_t> m_terminalPollingRate{100};
+  std::atomic<uint32_t> m_sdPollingRate{60};
+  std::atomic<uint32_t> m_terminalPollingRate{80};
   std::atomic<uint32_t> m_rosterSyncAllInterval{8000};
 
   std::atomic<bool> m_pauseRequested{false};
 
   // Robot refs
-  pros::MotorGroup *m_pLeftDrivetrain = nullptr;
-  pros::MotorGroup *m_pRightDrivetrain = nullptr;
+  pros::MotorGroup* m_pLeftDrivetrain = nullptr;
+  pros::MotorGroup* m_pRightDrivetrain = nullptr;
 
   std::unique_ptr<pros::Task> m_task;
 

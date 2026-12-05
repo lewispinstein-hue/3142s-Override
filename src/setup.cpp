@@ -23,7 +23,7 @@ pros::MotorGroup liftMech(
 );
 
 pros::Motor claw(
-  -20,
+  15,
   pros::v5::MotorGears::red,
   pros::v5::MotorUnits::degrees
 );
@@ -110,14 +110,6 @@ lemlib::PID liftRaisePID(
   5,
   false
 );
-
-// lemlib::PID liftRaisePID(
-//   4.25,
-//   0.15,
-//   30,
-//   0,
-//   false
-// );
 
 lemlib::PID liftLowerPID(
   2,

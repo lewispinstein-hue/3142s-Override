@@ -56,16 +56,11 @@ constexpr uint8_t logLevelPriority(uint8_t encodedLevel) {
   case static_cast<uint8_t>(LogLevel::FATAL):
   case 0x07: // LogLevel::OVERRIDE on the wire.
     return kPriorityFatal;
-  case static_cast<uint8_t>(LogLevel::ERROR):
-    return kPriorityError;
-  case static_cast<uint8_t>(LogLevel::WARN):
-    return kPriorityWarn;
-  case static_cast<uint8_t>(LogLevel::INFO):
-    return kPriorityInfo;
-  case static_cast<uint8_t>(LogLevel::DEBUG):
-    return kPriorityDebug;
-  default:
-    return kPriorityPose;
+  case static_cast<uint8_t>(LogLevel::ERROR): return kPriorityError;
+  case static_cast<uint8_t>(LogLevel::WARN):  return kPriorityWarn;
+  case static_cast<uint8_t>(LogLevel::INFO):  return kPriorityInfo;
+  case static_cast<uint8_t>(LogLevel::DEBUG): return kPriorityDebug;
+  default: return kPriorityPose;
   }
 }
 
@@ -73,18 +68,14 @@ constexpr uint8_t logLevelPriority(uint8_t encodedLevel) {
 // severity, so critical watch output can replace verbose logging.
 constexpr uint8_t telemetryPriority(uint8_t header) {
   switch (static_cast<MsgType>(header >> 5)) {
-  case MsgType::START:
-    return kPriorityStart;
-  case MsgType::WPOINT:
-    return kPriorityWaypoint;
-  case MsgType::ROSTER:
-    return kPriorityRoster;
+  case MsgType::START:  return kPriorityStart;
+  case MsgType::WPOINT: return kPriorityWaypoint;
+  case MsgType::ROSTER: return kPriorityRoster;
   case MsgType::LOG:
   case MsgType::WATCH:
     return logLevelPriority((header >> 2) & 0x07);
   case MsgType::POSE:
-  default:
-    return kPriorityPose;
+  default: return kPriorityPose;
   }
 }
 
@@ -169,18 +160,10 @@ bool dequeueTelemetryFrame(TelemetryFrame& frame) {
 
 void writeFrameBlocking(const uint8_t* data, size_t len) {
   telemetryWriteMutex.take();
-  size_t totalWritten = 0;
-  size_t retryCount = 0;
-  while (totalWritten < len) {
-    int result = write(1, data + totalWritten, len - totalWritten);
-    if (result <= 0) {
-      if (++retryCount >= kTelemetryMaxWriteRetries) break;
-      pros::delay(kTelemetryWriteRetryDelayMs);
-      continue;
-    }
-    retryCount = 0;
-    totalWritten += static_cast<size_t>(result);
-  }
+  writeTelemetryFully(
+      data, len,
+      [](const uint8_t* bytes, size_t count) { return write(1, bytes, count); },
+      [] { pros::delay(kTelemetryWriteRetryDelayMs); });
   telemetryWriteMutex.give();
 }
 } // namespace
@@ -308,7 +291,7 @@ void Telemetry::sendRoster(uint16_t id, const std::string& name, bool isElevated
            reinterpret_cast<const uint8_t*>(&pkt), sizeof(RosterPacket));
 }
 
-void Telemetry::sendLog(LogLevel level, LogSource source, const char *fmt, ...) {
+void Telemetry::sendLog(LogLevel level, LogSource source, const char* fmt, ...) {
   if (!shouldLog(level)) return;
 
   // Format the string
@@ -340,7 +323,7 @@ void Telemetry::sendLog(LogLevel level, LogSource source, const char *fmt, ...) 
 }
 
 // The background consumer task
-[[noreturn]] void telemetryIoTask(void *ignore) {
+[[noreturn]] void telemetryIoTask(void* ignore) {
   (void)ignore;
   // A local buffer to batch multiple frames into one VEXos payload
   // A single valid COBS frame can be larger than a VEXos payload batch.
@@ -392,7 +375,7 @@ void Telemetry::notifyTransmitTask() {
   m_transmitHandleTask->notify();
 }
 
-void Telemetry::writeFrameDirect(const uint8_t *data, size_t len) {
+void Telemetry::writeFrameDirect(const uint8_t* data, size_t len) {
   writeFrameBlocking(data, len);
 }
 
@@ -400,7 +383,7 @@ void Telemetry::writeFrameDirect(const uint8_t *data, size_t len) {
  * Consistent Overhead Byte Stuffing (COBS)
  * Prevents 0x00 bytes in the data stream by using them as frame delimiters.
  */
-bool Telemetry::transmit(uint8_t header, const uint8_t *data, size_t len) {
+bool Telemetry::transmit(uint8_t header, const uint8_t* data, size_t len) {
   if (data == nullptr || len > kTelemetryMaxPayloadBytes) return false;
 
   // Uninitialized buffer for speed

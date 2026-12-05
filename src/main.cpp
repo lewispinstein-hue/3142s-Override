@@ -189,7 +189,7 @@ void opcontrol() {
     controllerClawHandle();
     handleToggle();
     control::updateDrive(config);
-    if (controller.get_digital_new_press(DIGITAL_UP)) moveLiftToPos(35, 10000, true);
+    if (controller.get_digital_new_press(DIGITAL_UP)) moveLiftToPos(15, 10000, true);
     pros::delay(10);
 
   }

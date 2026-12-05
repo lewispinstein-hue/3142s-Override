@@ -14,6 +14,14 @@ bool liftManualActive = false;
 
 std::atomic<bool> liftPIDActive{false};
 
+struct LiftMoveStep {
+  float target;
+  lemlib::PID* pid;
+  lemlib::ExitCondition* exitCondition;
+};
+
+std::optional<LiftMoveStep> liftMoveStep;
+
 float slewLiftPower(float target, float elapsedSeconds) {
   // Stop immediately on release; never let the ramp defeat a lower height cap.
   if (target == 0) return liftManualPower = 0;
@@ -131,6 +139,7 @@ void liftScoreMacro(uint32_t timeoutMs) {
     return;
   }
 
+  liftMoveStep.reset();
   liftPIDActive.store(true);
   const auto start = pros::millis();
   if (timeoutMs != 0) {
@@ -154,7 +163,11 @@ void liftScoreMacro(uint32_t timeoutMs) {
       return;
     }
 
-    if (timeoutMs == 0) return;
+    if (timeoutMs == 0) {
+      liftPIDActive.store(false);
+      return;
+    }
+
     if (elapsed >= timeoutMs) break;
     pros::delay(std::min<uint32_t>(10, timeoutMs - elapsed));
   } while (pros::millis() - start < timeoutMs);
@@ -172,7 +185,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
   static auto& logger = mvlib::Logger::getInstance();
   liftPIDActive.store(true);
 
-  if (async) {
+  if (async && timeout != 0) {
     pros::Task _([=]() {
       moveLiftToPos(height, timeout, false);
     });
@@ -181,46 +194,58 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
   }
 
   lemlib::ExitCondition* currentExitCondition = nullptr;
+  lemlib::PID* pid = nullptr;
 
   const uint32_t startTime = pros::millis();
   height = std::clamp(height, 0.0f, maxLiftHeightIn);
   if (height == 0) height = -1.5; // Final few inches can be between motor ticks; overshoot
-  
-  if (height <= 0) currentExitCondition = &liftLowerStall;
-  else if (height - getLiftHeight(true) > 0) currentExitCondition = &liftPIDLowerStall;
-  else currentExitCondition = &liftPIDRaiseStall;
 
-  lemlib::PID* pid = (height - getLiftHeight(true) < 0) ? 
-    &liftLowerPID :
-    &liftRaisePID;
+  if (timeout == 0 && liftMoveStep && liftMoveStep->target == height) {
+    currentExitCondition = liftMoveStep->exitCondition;
+    pid = liftMoveStep->pid;
+  } else {
+    liftMoveStep.reset();
+    const float initialDelta = height - getLiftHeight(true);
+    if (height <= 0) currentExitCondition = &liftLowerStall;
+    else if (initialDelta > 0) currentExitCondition = &liftPIDLowerStall;
+    else currentExitCondition = &liftPIDRaiseStall;
 
-  currentExitCondition->reset();
-  pid->reset();
+    pid = initialDelta < 0 ? &liftLowerPID : &liftRaisePID;
+    currentExitCondition->reset();
+    pid->reset();
+    if (timeout == 0) liftMoveStep = LiftMoveStep {height, pid, currentExitCondition};
+  }
 
   do {
     const float liftHeightIn = getLiftHeight(true);
     const float delta = height - liftHeightIn;
     currentExitCondition->update(delta);
 
-    if (fabs(delta) <= 0.5 && liftMech.get_actual_velocity() < 5) break;
-    pros::delay(15);
+    if (currentExitCondition->getExit() ||
+        (fabs(delta) <= 0.5 && fabs(liftMech.get_actual_velocity()) < 5)) break;
 
+    float motorPower;
     if (height <= 0) {
       constexpr float maxLowerSpeed = 90;
       float speedMultiplier = (liftHeightIn + maxLiftHeightIn) / maxLiftHeightIn;
-      float motorPower =  
-        std::clamp((float)pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
+      motorPower =
+        -std::clamp((float)pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
                    * maxLowerSpeed, 35.0f, maxLowerSpeed);
-
-      liftMech.move(-motorPower);
-      logger.info("Motor Power: %.1f", motorPower);
-      continue;
+    } else {
+      motorPower = pid->update(delta);
     }
-    
-    const float motorPower = pid->update(delta);
+
     logger.info("Motor Power: %.1f", motorPower);
     liftMech.move(motorPower);
-    
+
+    if (timeout == 0) {
+      liftPIDActive.store(false);
+      return;
+    }
+
+    const auto elapsed = pros::millis() - startTime;
+    if (elapsed >= timeout) break;
+    pros::delay(std::min<uint32_t>(15, timeout - elapsed));
   } while (pros::millis() - startTime < timeout && !currentExitCondition->getExit());
 
   logger.info("moveLiftToPos finished. Duration: %u, Target height: %.1f, Ending height: %.1f",
@@ -241,6 +266,7 @@ void liftHandle() {
   const bool raising = controller.get_digital(DIGITAL_R1);
   const bool lowering = controller.get_digital(DIGITAL_R2);
   const bool bringToFloor = controller.get_digital(DIGITAL_B);
+  if (!bringToFloor || raising) liftMoveStep.reset();
 
   if (!raising && !lowering && !bringToFloor) {
     liftManualActive = false;
