@@ -1,0 +1,1934 @@
+{
+  "meta": {
+    "SchemaVersion": 5,
+    "CreationDate": "05/12/2026, 01:48:20",
+    "AppVersion": "1.4.0",
+    "Creator": "MotionView",
+    "PathName": "Right Match",
+    "Stats": {
+      "PoseCount": 989,
+      "WatchCount": 5,
+      "LogCount": 11,
+      "WaypointCount": 0,
+      "WaypointEvents": 0,
+      "PlannedWaypointCount": 7,
+      "PlannedObjectCount": 6,
+      "PlannedNodeCount": 17
+    },
+    "Times": {
+      "StartTime": "3.52s",
+      "EndTime": "82.56s",
+      "DurationTimeMs": 79040
+    },
+    "ViewingSettings": {
+      "Units": "in",
+      "SelectedField": "./assets/fields/v5/match_field_2026-2027_override.png",
+      "PathOffsets": {
+        "X": 0,
+        "Y": 0,
+        "Theta": 0
+      },
+      "RobotDimensions": {
+        "Width": 16,
+        "Height": 13.75
+      },
+      "SpeedNorm": {
+        "Minimum": 0,
+        "Maximum": 127
+      }
+    }
+  },
+  "planned-path": [
+    {
+      "x": 62,
+      "y": 6.5,
+      "theta": 270,
+      "speed": 127,
+      "minSpeed": 1,
+      "forwards": true,
+      "motions": [
+        {
+          "id": "plan-motion-1796231154378-vrnv2m",
+          "type": "forward",
+          "timeoutMs": 1000,
+          "overrideCode": "chassis.moveToPoint(@x, @y, @timeout, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd});"
+        },
+        {
+          "id": "plan-motion-1796231174611-82bwe6",
+          "type": "rotate",
+          "timeoutMs": 900,
+          "overrideCode": "chassis.turnToHeading(@th, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+        }
+      ]
+    },
+    {
+      "x": 53,
+      "y": 7.5,
+      "theta": 330,
+      "speed": 127,
+      "forwards": true,
+      "motions": [
+        {
+          "id": "plan-motion-1796231154378-vrnv2m",
+          "type": "forward"
+        }
+      ]
+    },
+    {
+      "x": 48.5,
+      "y": 18,
+      "theta": 345,
+      "speed": 127,
+      "minSpeed": 40,
+      "forwards": false,
+      "motions": [
+        {
+          "id": "plan-motion-1796231505036-rhvyf5",
+          "type": "forward",
+          "timeoutMs": 700
+        },
+        {
+          "id": "plan-motion-1796231652885-h35o3w",
+          "type": "rotate"
+        }
+      ]
+    },
+    {
+      "x": 50,
+      "y": 13,
+      "theta": 270,
+      "speed": 127,
+      "minSpeed": 50,
+      "forwards": true,
+      "motions": [
+        {
+          "id": "plan-motion-1796231391503-1pgrou",
+          "type": "forward"
+        }
+      ]
+    },
+    {
+      "x": 35,
+      "y": 16,
+      "theta": 300,
+      "speed": 20,
+      "forwards": true,
+      "motions": [
+        {
+          "id": "plan-motion-1796231589152-mxemsu",
+          "type": "forward"
+        }
+      ]
+    },
+    {
+      "x": 28,
+      "y": 21,
+      "theta": 300,
+      "speed": 127,
+      "forwards": true,
+      "motions": [
+        {
+          "id": "plan-motion-1796232311066-3lmxu2",
+          "type": "rotate",
+          "timeoutMs": 1000
+        },
+        {
+          "id": "plan-motion-1796232310682-hfmz1v",
+          "type": "forward",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "x": 41.5,
+      "y": 23.5,
+      "theta": 90,
+      "speed": 127,
+      "motions": [
+        {
+          "id": "plan-motion-1796232227883-c0vp3f",
+          "type": "forward"
+        },
+        {
+          "id": "plan-motion-1796232227883-lpkn6u",
+          "type": "rotate"
+        }
+      ]
+    }
+  ],
+  "planned-segment-export": true,
+  "planned-template-configuration": {
+    "library": "lemlib",
+    "templates": {
+      "custom": {
+        "forward": "chassis.moveToPoint(${x}, ${y}, 4000, {.forwards = ${forwards}, .maxSpeed = ${speed}});",
+        "rotate": "turnToHeading(${theta});",
+        "swing": "swingToHeading(${theta});",
+        "boomerang": "moveToPose(${x}, ${y}, ${theta}, 4000, {.forwards = ${forwards}, .lead = ${lead}, .maxSpeed = ${speed}});"
+      }
+    }
+  },
+  "planned-simulation-configuration": {
+    "library": "lemlib",
+    "previewModel": "lemlib",
+    "separatePIDsInitialized": false,
+    "lateralPID": {
+      "kP": 11.75,
+      "kI": 0,
+      "kD": 8,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "angularPID": {
+      "kP": 3.5,
+      "kI": 0,
+      "kD": 20,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "pointSteeringPID": {
+      "kP": 2,
+      "kI": 0,
+      "kD": 10,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "boomerangSteeringPID": {
+      "kP": 2,
+      "kI": 0,
+      "kD": 10,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "turnPID": {
+      "kP": 2,
+      "kI": 0,
+      "kD": 10,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "swingPID": {
+      "kP": 2,
+      "kI": 0,
+      "kD": 10,
+      "windupRange": 0,
+      "signFlipReset": true
+    },
+    "lateralSlew": 0,
+    "ezSlewDistance": 3,
+    "trackWidth": 10.75,
+    "motorWatts": 55,
+    "maxSpeedInchesPerSecond": 57.7,
+    "robotWeightPounds": 10,
+    "maxCarrotDistance": 0,
+    "lookAheadDistance": 7,
+    "turnBias": 1,
+    "horizontalDrift": 8,
+    "jarSetback": 0,
+    "jarHeadingMaxVoltage": 12,
+    "jarDriveTimeoutMs": 5000,
+    "jarTurnTimeoutMs": 3000,
+    "jarSwingTimeoutMs": 3000,
+    "vexTurnConstant": 1,
+    "vexTurnThreshold": 1
+  },
+  "planned-objects": [
+    {
+      "id": "plan-object-1778817975552-5joe92",
+      "name": "Delay",
+      "color": "#9929bd",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1796230544081-w254d7",
+          "name": "0.1s",
+          "code": "pros::delay(100);"
+        },
+        {
+          "id": "plan-method-1796230558881-7cloqu",
+          "name": "0.25s",
+          "code": "pros::delay(250);"
+        },
+        {
+          "id": "plan-method-1796230569832-mgnovw",
+          "name": "0.5s",
+          "code": "pros::delay(500);"
+        },
+        {
+          "id": "plan-method-1778817981719-zzq0ti",
+          "name": "1s",
+          "code": "pros::delay(1000);"
+        },
+        {
+          "id": "plan-method-1796230537499-8pjpx4",
+          "name": "2s",
+          "code": "pros::delay(2000);"
+        },
+        {
+          "id": "plan-method-1788920391693-2r13xy",
+          "name": "Custom Delay",
+          "code": "pros::delay();"
+        }
+      ]
+    },
+    {
+      "id": "plan-object-1791245742161-drqsnr",
+      "name": "DR4B",
+      "color": "#77bb41",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1796230608151-4th498",
+          "name": "Score Macro",
+          "code": "liftScoreMacro(800); // param is timeout"
+        },
+        {
+          "id": "plan-method-1796231807903-g31z4e",
+          "name": "Raise",
+          "code": "moveLiftToPos(\n+ SAFETY_HEIGHT_MARGIN,\n1000, true); // height in \""
+        },
+        {
+          "id": "plan-method-1796231995969-wlihpd",
+          "name": "Lower to floor",
+          "code": "moveLiftToPos(0, 2000, true);"
+        }
+      ]
+    },
+    {
+      "id": "plan-object-1791245790494-b2divn",
+      "name": "Claw",
+      "color": "#006d8f",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1791245804560-457nwx",
+          "name": "Open",
+          "code": "setClawAction(ClawState::OPEN);"
+        },
+        {
+          "id": "plan-method-1791245821860-1h8zec",
+          "name": "Close",
+          "code": "setClawAction(ClawState::CLOSED);"
+        },
+        {
+          "id": "plan-method-1791245830460-ef3kpn",
+          "name": "Relax",
+          "code": "setClawAction(ClawState::RELAXED);"
+        }
+      ]
+    },
+    {
+      "id": "plan-object-1791245835994-flx2ya",
+      "name": "Chassis",
+      "color": "#b38a6d",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1791245845510-dyy253",
+          "name": "Set Pose",
+          "code": "chassis.setPose(@x, @y, @th);"
+        },
+        {
+          "id": "plan-method-1791305766298-9yyq6q",
+          "name": "Wait Until Done",
+          "code": "chassis.waitUntilDone();"
+        },
+        {
+          "id": "plan-method-1796231850302-50un0k",
+          "name": "Wait Until",
+          "code": "chassis.waitUntil(); // distance in \""
+        }
+      ]
+    },
+    {
+      "id": "plan-object-1791392437250-oc2q8i",
+      "name": "Logger",
+      "color": "#a06f87",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1791392456650-3ug2sm",
+          "name": "Pause",
+          "code": "logger.pause();"
+        },
+        {
+          "id": "plan-method-1791392614451-wd8shc",
+          "name": "Log",
+          "code": "logger.info(\"\");"
+        },
+        {
+          "id": "plan-method-1796232661166-jihovc",
+          "name": "Create Waypoint",
+          "code": "logger.addWaypoint(\"NAME\", {\n  .tarX = \n  .tarY = \n  .tarT = // Optional\n  .timeoutMs = 5000_mvMs,\n  .linearTol = 1,\n  .thetaTol = 5\n});"
+        }
+      ]
+    },
+    {
+      "id": "plan-object-1796232052736-y812s5",
+      "name": "Toggle",
+      "color": "#6d8fb3",
+      "latestMethod": "",
+      "methods": [
+        {
+          "id": "plan-method-1796232069302-7qhg4p",
+          "name": "Start",
+          "code": "setToggleState(ToggleState::SPINNING);"
+        },
+        {
+          "id": "plan-method-1796232078334-ultsce",
+          "name": "Stop",
+          "code": "setToggleState(ToggleState::OFF);"
+        },
+        {
+          "id": "plan-method-1796452759636-24zirp",
+          "name": "Spin Degrees",
+          "code": "spinToggle( ); // <-- HERE\npros::delay(50);\nwhile (toggle.get_actual_velocity() > 2) pros::delay(10);\nsetToggleState(ToggleState::SPINNING);\npros::delay(10);\nsetToggleState(ToggleState::OFF);"
+        }
+      ]
+    }
+  ],
+  "planned-nodes": [
+    {
+      "id": "plan-node-1796231081928-5dbb0p",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1791245845510-dyy253",
+      "beforeWaypoint": 0,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796231086428-v294ay",
+      "objectId": "plan-object-1791245790494-b2divn",
+      "methodId": "plan-method-1791245821860-1h8zec",
+      "beforeWaypoint": 0,
+      "index": 1
+    },
+    {
+      "id": "plan-node-1796232673681-1fks0c",
+      "objectId": "plan-object-1791392437250-oc2q8i",
+      "methodId": "plan-method-1796232661166-jihovc",
+      "beforeWaypoint": 0,
+      "index": 2,
+      "code": "logger.addWaypoint(\"First Pin Pickup loc\", {\n  .tarX = 28,\n  .tarY = 21,\n  .tarT = 300,\n  .timeoutMs = 5000_mvMs,\n  .linearTol = 1,\n  .thetaTol = 8\n});"
+    },
+    {
+      "id": "plan-node-1796232788645-3n0azz",
+      "objectId": "plan-object-1791392437250-oc2q8i",
+      "methodId": "plan-method-1791392614451-wd8shc",
+      "beforeWaypoint": 0,
+      "index": 3,
+      "code": "logger.info(\"Starting 'Right Match' at %d\", pros::millis());"
+    },
+    {
+      "id": "plan-node-1796453071256-1blqbp",
+      "objectId": "plan-object-1796232052736-y812s5",
+      "methodId": "plan-method-1796452759636-24zirp",
+      "beforeWaypoint": 0,
+      "index": 4,
+      "code": "spinToggle(358); // <-- HERE\npros::delay(50);\nwhile (toggle.get_actual_velocity() > 2) pros::delay(10);\nsetToggleState(ToggleState::SPINNING);\npros::delay(10);\nsetToggleState(ToggleState::OFF);"
+    },
+    {
+      "id": "plan-node-1796231852218-b5zxu7",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1796231850302-50un0k",
+      "beforeWaypoint": 1,
+      "index": 0,
+      "code": "chassis.waitUntil(4); // distance in \""
+    },
+    {
+      "id": "plan-node-1796231810634-4n4672",
+      "objectId": "plan-object-1791245742161-drqsnr",
+      "methodId": "plan-method-1796231807903-g31z4e",
+      "beforeWaypoint": 1,
+      "index": 1,
+      "code": "moveLiftToPos(\nALLIANCE_GOAL_HEIGHT + SAFETY_HEIGHT_MARGIN + PIN_HEIGHT * 0.5,\n1000, true); // height in \""
+    },
+    {
+      "id": "plan-node-1796231770485-0epxoe",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1791305766298-9yyq6q",
+      "beforeWaypoint": 2,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796231765085-trkqlk",
+      "objectId": "plan-object-1791245742161-drqsnr",
+      "methodId": "plan-method-1796230608151-4th498",
+      "beforeWaypoint": 2,
+      "index": 1
+    },
+    {
+      "id": "plan-node-1796231980067-ci3ym2",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1791305766298-9yyq6q",
+      "beforeWaypoint": 3,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796232010351-om7h2q",
+      "objectId": "plan-object-1791245742161-drqsnr",
+      "methodId": "plan-method-1796231995969-wlihpd",
+      "beforeWaypoint": 3,
+      "index": 1
+    },
+    {
+      "id": "plan-node-1796232040367-1dm62c",
+      "objectId": "plan-object-1791245790494-b2divn",
+      "methodId": "plan-method-1791245804560-457nwx",
+      "beforeWaypoint": 4,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796348767178-r4e2e8",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1791305766298-9yyq6q",
+      "beforeWaypoint": 5,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796232139333-6sc2px",
+      "objectId": "plan-object-1791245790494-b2divn",
+      "methodId": "plan-method-1791245821860-1h8zec",
+      "beforeWaypoint": 5,
+      "index": 1
+    },
+    {
+      "id": "plan-node-1796232365032-kgbhu6",
+      "objectId": "plan-object-1791245742161-drqsnr",
+      "methodId": "plan-method-1796231807903-g31z4e",
+      "beforeWaypoint": 5,
+      "index": 2,
+      "code": "moveLiftToPos(\nALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + SAFETY_HEIGHT_MARGIN,\n1000, true); // height in \""
+    },
+    {
+      "id": "plan-node-1796348641027-egzzuo",
+      "objectId": "plan-object-1791245835994-flx2ya",
+      "methodId": "plan-method-1791305766298-9yyq6q",
+      "beforeWaypoint": 6,
+      "index": 0
+    },
+    {
+      "id": "plan-node-1796232384350-489g6j",
+      "objectId": "plan-object-1791245742161-drqsnr",
+      "methodId": "plan-method-1796230608151-4th498",
+      "beforeWaypoint": 6,
+      "index": 1
+    }
+  ],
+  "planned-code-export": {
+    "header": "#include \"setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
+    "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
+    "target": "custom",
+    "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
+  },
+  "planned-active-path-id": "plan-path-1796230509734-rwq0qp",
+  "planned-paths": [
+    {
+      "id": "plan-path-1796230509734-rwq0qp",
+      "name": "Right Match",
+      "planned-path": [
+        {
+          "x": 62,
+          "y": 6.5,
+          "theta": 270,
+          "speed": 127,
+          "minSpeed": 1,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796231154378-vrnv2m",
+              "type": "forward",
+              "timeoutMs": 1000,
+              "overrideCode": "chassis.moveToPoint(@x, @y, @timeout, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd});"
+            },
+            {
+              "id": "plan-motion-1796231174611-82bwe6",
+              "type": "rotate",
+              "timeoutMs": 900,
+              "overrideCode": "chassis.turnToHeading(@th, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+            }
+          ]
+        },
+        {
+          "x": 53,
+          "y": 7.5,
+          "theta": 330,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796231154378-vrnv2m",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 48.5,
+          "y": 18,
+          "theta": 345,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796231505036-rhvyf5",
+              "type": "forward",
+              "timeoutMs": 700
+            },
+            {
+              "id": "plan-motion-1796231652885-h35o3w",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 50,
+          "y": 13,
+          "theta": 270,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796231391503-1pgrou",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 35,
+          "y": 16,
+          "theta": 300,
+          "speed": 20,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796231589152-mxemsu",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 28,
+          "y": 21,
+          "theta": 300,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796232311066-3lmxu2",
+              "type": "rotate",
+              "timeoutMs": 1000
+            },
+            {
+              "id": "plan-motion-1796232310682-hfmz1v",
+              "type": "forward",
+              "timeoutMs": 2000
+            }
+          ]
+        },
+        {
+          "x": 41.5,
+          "y": 23.5,
+          "theta": 90,
+          "speed": 127,
+          "motions": [
+            {
+              "id": "plan-motion-1796232227883-c0vp3f",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796232227883-lpkn6u",
+              "type": "rotate"
+            }
+          ]
+        }
+      ],
+      "planned-nodes": [
+        {
+          "id": "plan-node-1796231081928-5dbb0p",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791245845510-dyy253",
+          "beforeWaypoint": 0,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796231086428-v294ay",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 0,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796232673681-1fks0c",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1796232661166-jihovc",
+          "beforeWaypoint": 0,
+          "index": 2,
+          "code": "logger.addWaypoint(\"First Pin Pickup loc\", {\n  .tarX = 28,\n  .tarY = 21,\n  .tarT = 300,\n  .timeoutMs = 5000_mvMs,\n  .linearTol = 1,\n  .thetaTol = 8\n});"
+        },
+        {
+          "id": "plan-node-1796232788645-3n0azz",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1791392614451-wd8shc",
+          "beforeWaypoint": 0,
+          "index": 3,
+          "code": "logger.info(\"Starting 'Right Match' at %d\", pros::millis());"
+        },
+        {
+          "id": "plan-node-1796453071256-1blqbp",
+          "objectId": "plan-object-1796232052736-y812s5",
+          "methodId": "plan-method-1796452759636-24zirp",
+          "beforeWaypoint": 0,
+          "index": 4,
+          "code": "spinToggle(358); // <-- HERE\npros::delay(50);\nwhile (toggle.get_actual_velocity() > 2) pros::delay(10);\nsetToggleState(ToggleState::SPINNING);\npros::delay(10);\nsetToggleState(ToggleState::OFF);"
+        },
+        {
+          "id": "plan-node-1796231852218-b5zxu7",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1796231850302-50un0k",
+          "beforeWaypoint": 1,
+          "index": 0,
+          "code": "chassis.waitUntil(4); // distance in \""
+        },
+        {
+          "id": "plan-node-1796231810634-4n4672",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 1,
+          "index": 1,
+          "code": "moveLiftToPos(\nALLIANCE_GOAL_HEIGHT + SAFETY_HEIGHT_MARGIN + PIN_HEIGHT * 0.5,\n1000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796231770485-0epxoe",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 2,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796231765085-trkqlk",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 2,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796231980067-ci3ym2",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 3,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796232010351-om7h2q",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 3,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796232040367-1dm62c",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 4,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796348767178-r4e2e8",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 5,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796232139333-6sc2px",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 5,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796232365032-kgbhu6",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 5,
+          "index": 2,
+          "code": "moveLiftToPos(\nALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + SAFETY_HEIGHT_MARGIN,\n1000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796348641027-egzzuo",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 6,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796232384350-489g6j",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 6,
+          "index": 1
+        }
+      ],
+      "planned-code-export": {
+        "header": "#include \"setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
+        "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
+        "target": "custom",
+        "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
+      }
+    },
+    {
+      "id": "plan-path-1796398301234-zvsjnz",
+      "name": "Skills optimistic",
+      "planned-path": [
+        {
+          "x": 62,
+          "y": 6.5,
+          "theta": 270,
+          "speed": 127,
+          "minSpeed": 1,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301234-3ldiw4",
+              "type": "forward",
+              "timeoutMs": 1000,
+              "overrideCode": "chassis.moveToPoint(@x, @y, @timeout, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd});"
+            },
+            {
+              "id": "plan-motion-1796398301234-au5gnx",
+              "type": "rotate",
+              "timeoutMs": 900,
+              "overrideCode": "chassis.turnToHeading(@th, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+            }
+          ]
+        },
+        {
+          "x": 53,
+          "y": 7.5,
+          "theta": 335,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301234-x4fnmj",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 49,
+          "y": 19,
+          "theta": 335,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301234-cfj6uk",
+              "type": "forward",
+              "timeoutMs": 700
+            },
+            {
+              "id": "plan-motion-1796398301234-chxt8e",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 49,
+          "y": 11,
+          "theta": 300,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301234-myazgg",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 33.75,
+          "y": 17.5,
+          "theta": 300,
+          "speed": 20,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301234-eqwe84",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 28,
+          "y": 21,
+          "theta": 300,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301235-xts10s",
+              "type": "forward",
+              "timeoutMs": 2000
+            }
+          ]
+        },
+        {
+          "x": 41.5,
+          "y": 23.5,
+          "theta": 90,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796398301235-e0s768",
+              "type": "forward",
+              "timeoutMs": 700
+            },
+            {
+              "id": "plan-motion-1796398301235-j7c8qi",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 35,
+          "y": 25.5,
+          "theta": 50,
+          "speed": 127,
+          "minSpeed": 30,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796401147841-akfgpk",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 41,
+          "y": 37.25,
+          "theta": 30,
+          "speed": 20,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398772373-qwd2f7",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 44.5,
+          "y": 43,
+          "theta": 30,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796398923473-ezxi5i",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 28.5,
+          "theta": 180,
+          "speed": 127,
+          "minSpeed": 127,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796400769789-vwkdmw",
+              "type": "forward",
+              "timeoutMs": 1800
+            },
+            {
+              "id": "plan-motion-1796409634217-oc893d",
+              "type": "swing",
+              "timeoutMs": 1000,
+              "lockedDriveSide": "right",
+              "overrideCode": "chassis.swingToHeading(@th, @side, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 50.5,
+          "theta": 105,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796401375709-tfo6cm",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 56.5,
+          "y": 58,
+          "theta": 90,
+          "speed": 40,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796401375709-tfo6cm",
+              "type": "forward",
+              "timeoutMs": 1500
+            }
+          ]
+        },
+        {
+          "x": 63,
+          "y": 58,
+          "theta": 90,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796401454210-hj13u3",
+              "type": "forward",
+              "timeoutMs": 1200
+            },
+            {
+              "id": "plan-motion-1796401454210-zjzl55",
+              "type": "rotate",
+              "timeoutMs": 800
+            }
+          ]
+        },
+        {
+          "x": 52.5,
+          "y": 58.5,
+          "theta": 185,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796409973081-h6nq5i",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 35,
+          "theta": 180,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410079731-0ycbw8",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 28.5,
+          "theta": 180,
+          "speed": 127,
+          "minSpeed": 127,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796410117079-wxoata",
+              "type": "forward",
+              "timeoutMs": 1800
+            },
+            {
+              "id": "plan-motion-1796411690195-ttw5pp",
+              "type": "swing",
+              "timeoutMs": 1000,
+              "lockedDriveSide": "right"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 50.5,
+          "theta": 105,
+          "speed": 127,
+          "motions": [
+            {
+              "id": "plan-motion-1796411636530-7tcs8b",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796411636530-mmzvh9",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 57.5,
+          "y": 53.5,
+          "theta": 90,
+          "speed": 127,
+          "motions": [
+            {
+              "id": "plan-motion-1796411717096-8e0a0w",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796411717096-cm2j53",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": -13,
+          "theta": 20,
+          "speed": 127,
+          "motions": [
+            {
+              "id": "plan-motion-1796447596602-dy4ghc",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796447596602-j6yujd",
+              "type": "rotate"
+            }
+          ]
+        }
+      ],
+      "planned-nodes": [
+        {
+          "id": "plan-node-1796398301234-pi1gix",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791245845510-dyy253",
+          "beforeWaypoint": 0,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-73qgj5",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 0,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796398301234-hqwa6d",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1796232661166-jihovc",
+          "beforeWaypoint": 0,
+          "index": 2,
+          "code": "logger.addWaypoint(\"First Pin Pickup loc\", {\n  .tarX = 28,\n  .tarY = 21,\n  .tarT = 300,\n  .timeoutMs = 5000_mvMs,\n  .linearTol = 1,\n  .thetaTol = 8\n});"
+        },
+        {
+          "id": "plan-node-1796398301234-47p4t6",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1791392614451-wd8shc",
+          "beforeWaypoint": 0,
+          "index": 3,
+          "code": "logger.info(\"Starting 'Right Match' at %d\", pros::millis());"
+        },
+        {
+          "id": "plan-node-1796398301234-14vhlo",
+          "objectId": "plan-object-1796232052736-y812s5",
+          "methodId": "plan-method-1796232069302-7qhg4p",
+          "beforeWaypoint": 0,
+          "index": 4
+        },
+        {
+          "id": "plan-node-1796398301234-71d98w",
+          "objectId": "plan-object-1778817975552-5joe92",
+          "methodId": "plan-method-1796230558881-7cloqu",
+          "beforeWaypoint": 0,
+          "index": 5
+        },
+        {
+          "id": "plan-node-1796398301234-mob30z",
+          "objectId": "plan-object-1778817975552-5joe92",
+          "methodId": "plan-method-1796230544081-w254d7",
+          "beforeWaypoint": 0,
+          "index": 6
+        },
+        {
+          "id": "plan-node-1796398301234-qsku8u",
+          "objectId": "plan-object-1796232052736-y812s5",
+          "methodId": "plan-method-1796232078334-ultsce",
+          "beforeWaypoint": 0,
+          "index": 7
+        },
+        {
+          "id": "plan-node-1796398301234-owkekr",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1796231850302-50un0k",
+          "beforeWaypoint": 1,
+          "index": 0,
+          "code": "chassis.waitUntil(4); // distance in \""
+        },
+        {
+          "id": "plan-node-1796398301234-jj4o9y",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 1,
+          "index": 1,
+          "code": "moveLiftToPos(6, 2000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796398301234-10sxia",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 2,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-0iad1u",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 2,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796398301234-jj03y9",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 3,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-n3etrz",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 3,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796398301234-swlg7p",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 4,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-io1wrc",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 5,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-d2eto5",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 5,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796398301234-svb1gp",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 5,
+          "index": 2,
+          "code": "moveLiftToPos(12, 2000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796398301234-fbhoho",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 6,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796398301234-qqfqu4",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 6,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796399077176-lqjr7e",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 7,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796399083843-lmkvi7",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 7,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796399220811-n8c6sr",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 8,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796399245178-aydpp1",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 9,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796399235864-bkjx61",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 9,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796399241628-8sp5rq",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 9,
+          "index": 2,
+          "code": "moveLiftToPos(26, 2000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796401341608-8gkql3",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 10,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796401335725-08ngcw",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 10,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796409698033-o7m3pl",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 11,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796409709750-k7tia3",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 11,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796409898181-nbg10w",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 12,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796409957965-qlnadk",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 13,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796409961248-68q5cx",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 13,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410256545-djj810",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1796231850302-50un0k",
+          "beforeWaypoint": 15,
+          "index": 0,
+          "code": "chassis.waitUntil(10); // distance in \""
+        },
+        {
+          "id": "plan-node-1796410328994-2i54yo",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 15,
+          "index": 1,
+          "code": "moveLiftToPos(38, 2000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796410458109-xjajcz",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 16,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410455026-8fz574",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 16,
+          "index": 1
+        }
+      ],
+      "planned-code-export": {
+        "header": "#include \"setup.hpp\"\nvoid Skills() {\nauto& logger = mvlib::Logger::getInstance();",
+        "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
+        "target": "custom",
+        "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
+      }
+    },
+    {
+      "id": "plan-path-1796410909322-ukh3zm",
+      "name": "Skills realistic",
+      "planned-path": [
+        {
+          "x": 62,
+          "y": 6.5,
+          "theta": 270,
+          "speed": 127,
+          "minSpeed": 1,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-540pmj",
+              "type": "forward",
+              "timeoutMs": 1000,
+              "overrideCode": "chassis.moveToPoint(@x, @y, @timeout, {.forwards = @fwd, .maxSpeed = @spd, .minSpeed = @minspd});"
+            },
+            {
+              "id": "plan-motion-1796410909322-zotlnf",
+              "type": "rotate",
+              "timeoutMs": 900,
+              "overrideCode": "chassis.turnToHeading(@th, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+            }
+          ]
+        },
+        {
+          "x": 53,
+          "y": 7.5,
+          "theta": 335,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-ls7wzl",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 49,
+          "y": 19,
+          "theta": 335,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-dk6ahs",
+              "type": "forward",
+              "timeoutMs": 700
+            },
+            {
+              "id": "plan-motion-1796410909322-e1nbzb",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 49,
+          "y": 11,
+          "theta": 300,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-fu1xbq",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 33.75,
+          "y": 17.5,
+          "theta": 300,
+          "speed": 20,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-vm0lqx",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 28,
+          "y": 21,
+          "theta": 300,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-4mrds2",
+              "type": "forward",
+              "timeoutMs": 2000
+            }
+          ]
+        },
+        {
+          "x": 41.5,
+          "y": 23.5,
+          "theta": 90,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-m6qbvu",
+              "type": "forward",
+              "timeoutMs": 700
+            },
+            {
+              "id": "plan-motion-1796410909322-z3yrn3",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 35,
+          "y": 25.5,
+          "theta": 50,
+          "speed": 127,
+          "minSpeed": 30,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-56zfbz",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 41,
+          "y": 37.25,
+          "theta": 30,
+          "speed": 20,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-g45a7o",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 44.5,
+          "y": 43,
+          "theta": 30,
+          "speed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-p46x24",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 28.5,
+          "theta": 180,
+          "speed": 127,
+          "minSpeed": 127,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-73c53q",
+              "type": "forward",
+              "timeoutMs": 1800
+            },
+            {
+              "id": "plan-motion-1796410909322-a093t1",
+              "type": "swing",
+              "timeoutMs": 1000,
+              "lockedDriveSide": "right",
+              "overrideCode": "chassis.swingToHeading(@th, @side, @timeout, {.maxSpeed = @spd, .minSpeed = @minspd});"
+            }
+          ]
+        },
+        {
+          "x": 47,
+          "y": 50.5,
+          "theta": 105,
+          "speed": 127,
+          "minSpeed": 50,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-7ewt53",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 56.5,
+          "y": 58,
+          "theta": 90,
+          "speed": 40,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-0783z7",
+              "type": "forward",
+              "timeoutMs": 1500
+            }
+          ]
+        },
+        {
+          "x": 63,
+          "y": 58,
+          "theta": 90,
+          "speed": 127,
+          "minSpeed": 40,
+          "forwards": false,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-pyqi7x",
+              "type": "forward",
+              "timeoutMs": 1200
+            },
+            {
+              "id": "plan-motion-1796410909322-luab4y",
+              "type": "rotate",
+              "timeoutMs": 800
+            }
+          ]
+        },
+        {
+          "x": 52.5,
+          "y": 58.5,
+          "theta": 215,
+          "speed": 127,
+          "minSpeed": 127,
+          "forwards": true,
+          "motions": [
+            {
+              "id": "plan-motion-1796410909322-ma6kcq",
+              "type": "forward"
+            }
+          ]
+        },
+        {
+          "x": 12,
+          "y": 14.5,
+          "theta": 220,
+          "speed": 50,
+          "motions": [
+            {
+              "id": "plan-motion-1796410936387-glqt3w",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796410936387-p7svrq",
+              "type": "rotate"
+            }
+          ]
+        },
+        {
+          "x": 4,
+          "y": 4.5,
+          "theta": 220,
+          "speed": 127,
+          "minSpeed": 50,
+          "motions": [
+            {
+              "id": "plan-motion-1796410961771-tpld5z",
+              "type": "forward"
+            },
+            {
+              "id": "plan-motion-1796410961771-btvxfm",
+              "type": "rotate"
+            }
+          ]
+        }
+      ],
+      "planned-nodes": [
+        {
+          "id": "plan-node-1796410909322-yfr60z",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791245845510-dyy253",
+          "beforeWaypoint": 0,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-7hu3jm",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 0,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-mf66st",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1796232661166-jihovc",
+          "beforeWaypoint": 0,
+          "index": 2,
+          "code": "logger.addWaypoint(\"First Pin Pickup loc\", {\n  .tarX = 28,\n  .tarY = 21,\n  .tarT = 300,\n  .timeoutMs = 5000_mvMs,\n  .linearTol = 1,\n  .thetaTol = 8\n});"
+        },
+        {
+          "id": "plan-node-1796410909322-regmwc",
+          "objectId": "plan-object-1791392437250-oc2q8i",
+          "methodId": "plan-method-1791392614451-wd8shc",
+          "beforeWaypoint": 0,
+          "index": 3,
+          "code": "logger.info(\"Starting 'Right Match' at %d\", pros::millis());"
+        },
+        {
+          "id": "plan-node-1796410909322-130y11",
+          "objectId": "plan-object-1796232052736-y812s5",
+          "methodId": "plan-method-1796232069302-7qhg4p",
+          "beforeWaypoint": 0,
+          "index": 4
+        },
+        {
+          "id": "plan-node-1796410909322-gqppmd",
+          "objectId": "plan-object-1778817975552-5joe92",
+          "methodId": "plan-method-1796230558881-7cloqu",
+          "beforeWaypoint": 0,
+          "index": 5
+        },
+        {
+          "id": "plan-node-1796410909322-dukz81",
+          "objectId": "plan-object-1778817975552-5joe92",
+          "methodId": "plan-method-1796230544081-w254d7",
+          "beforeWaypoint": 0,
+          "index": 6
+        },
+        {
+          "id": "plan-node-1796410909322-kqefc6",
+          "objectId": "plan-object-1796232052736-y812s5",
+          "methodId": "plan-method-1796232078334-ultsce",
+          "beforeWaypoint": 0,
+          "index": 7
+        },
+        {
+          "id": "plan-node-1796410909322-6wu6f5",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1796231850302-50un0k",
+          "beforeWaypoint": 1,
+          "index": 0,
+          "code": "chassis.waitUntil(4); // distance in \""
+        },
+        {
+          "id": "plan-node-1796410909322-qqpb4t",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 1,
+          "index": 1,
+          "code": "moveLiftToPos(6, 5000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796410909322-mgu6ym",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 2,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-ichn91",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 2,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-xaw9ze",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 3,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-brx2ky",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 3,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-vvv22h",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 4,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-jgva6o",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 5,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-xtw51s",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 5,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-xcab80",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 5,
+          "index": 2,
+          "code": "moveLiftToPos(12, 5000, true); // height in \""
+        },
+        {
+          "id": "plan-node-1796410909322-4jfknb",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 6,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-cf0h9e",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 6,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-rkauvc",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 7,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-v3233m",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 7,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-unoyq0",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 8,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-hxm5wq",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 9,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-pzpk6z",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 9,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-sfecke",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 9,
+          "index": 2,
+          "code": "moveLiftToPos(26); // height in \""
+        },
+        {
+          "id": "plan-node-1796410909322-ct4mxy",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 10,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-po0qhb",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 10,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-uc3xip",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231995969-wlihpd",
+          "beforeWaypoint": 11,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-6rnc5k",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 11,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-y11f9a",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245804560-457nwx",
+          "beforeWaypoint": 12,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-s2lqwo",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 13,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-0dnqci",
+          "objectId": "plan-object-1791245790494-b2divn",
+          "methodId": "plan-method-1791245821860-1h8zec",
+          "beforeWaypoint": 13,
+          "index": 1
+        },
+        {
+          "id": "plan-node-1796410909322-gespm4",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1796231850302-50un0k",
+          "beforeWaypoint": 15,
+          "index": 0,
+          "code": "chassis.waitUntil(10); // distance in \""
+        },
+        {
+          "id": "plan-node-1796410909322-1toafk",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796231807903-g31z4e",
+          "beforeWaypoint": 15,
+          "index": 1,
+          "code": "moveLiftToPos(15); // height in \""
+        },
+        {
+          "id": "plan-node-1796410909322-pxwu6x",
+          "objectId": "plan-object-1791245835994-flx2ya",
+          "methodId": "plan-method-1791305766298-9yyq6q",
+          "beforeWaypoint": 16,
+          "index": 0
+        },
+        {
+          "id": "plan-node-1796410909322-cetadh",
+          "objectId": "plan-object-1791245742161-drqsnr",
+          "methodId": "plan-method-1796230608151-4th498",
+          "beforeWaypoint": 16,
+          "index": 1
+        }
+      ],
+      "planned-code-export": {
+        "header": "#include \"setup.hpp\"\nvoid Skills() {\nauto& logger = mvlib::Logger::getInstance();",
+        "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
+        "target": "custom",
+        "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
+      }
+    }
+  ]
+}
