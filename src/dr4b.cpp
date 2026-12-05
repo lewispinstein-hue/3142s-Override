@@ -1,4 +1,5 @@
 #include "./../include/setup.hpp"
+#include "lemlib/exitcondition.hpp"
 #include "pros/motors.h"
 #include <algorithm>
 #include <cmath>
@@ -10,6 +11,8 @@ namespace {
 float liftManualPower = 0;
 uint32_t liftLastUpdateMs = 0;
 bool liftManualActive = false;
+
+std::atomic<bool> liftPIDActive{false};
 
 float slewLiftPower(float target, float elapsedSeconds) {
   // Stop immediately on release; never let the ramp defeat a lower height cap.
@@ -29,9 +32,9 @@ float slewLiftPower(float target, float elapsedSeconds) {
 
 constexpr float staticLiftHeight = 14 + 2.86;
 constexpr float stageLength = 11;
-constexpr float stageLengthOffset = 1.5;
-constexpr float clawOffset = 0;
-constexpr float gearboxHeight = 5;
+constexpr float stageLengthOffset = 1;
+constexpr float clawOffset = 5;
+constexpr float gearboxHeight = 5.5;
 constexpr float maxLiftAngle = 170.5;
 const float maxLiftHeightIn = 
   staticLiftHeight + gearboxHeight + clawOffset +
@@ -46,7 +49,6 @@ float getLiftHeight(bool inches = false) {
 
 std::optional<uint32_t> lastScoreMs;
 constexpr uint32_t kScoreCooldownMs = 200; // Debounce between successful scores
-constexpr double kScoreMinLiftHeight = -1075; // Min height for macro to engage
 
 pros::MutexVar<ScoreSample> latestScoreSample;
 
@@ -125,10 +127,11 @@ float getLiftHeightInches() {
 void liftScoreMacro(uint32_t timeoutMs) {
   if (timeoutMs == 0 && !controller.get_digital(DIGITAL_A)) {
     scoreAttempt = {};
-    liftMech.move_velocity(0);
+    if (!liftPIDActive.load()) liftMech.move(0);
     return;
   }
 
+  liftPIDActive.store(true);
   const auto start = pros::millis();
   if (timeoutMs != 0) {
     scoreAttempt = {};
@@ -157,11 +160,17 @@ void liftScoreMacro(uint32_t timeoutMs) {
   } while (pros::millis() - start < timeoutMs);
 
   scoreAttempt = {};
+  liftPIDActive.store(false);
   liftMech.move_velocity(0);
 }
 
+lemlib::ExitCondition liftLowerStall(0.35, 250);
+lemlib::ExitCondition liftPIDRaiseStall(0.2, 250);
+lemlib::ExitCondition liftPIDLowerStall(0.75, 250);
+
 void moveLiftToPos(float height, uint32_t timeout, bool async) {
   static auto& logger = mvlib::Logger::getInstance();
+  liftPIDActive.store(true);
 
   if (async) {
     pros::Task _([=]() {
@@ -171,37 +180,52 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
     return;
   }
 
+  lemlib::ExitCondition* currentExitCondition = nullptr;
 
   const uint32_t startTime = pros::millis();
   height = std::clamp(height, 0.0f, maxLiftHeightIn);
+  if (height == 0) height = -1.5; // Final few inches can be between motor ticks; overshoot
+  
+  if (height <= 0) currentExitCondition = &liftLowerStall;
+  else if (height - getLiftHeight(true) > 0) currentExitCondition = &liftPIDLowerStall;
+  else currentExitCondition = &liftPIDRaiseStall;
+
+  lemlib::PID* pid = (height - getLiftHeight(true) < 0) ? 
+    &liftLowerPID :
+    &liftRaisePID;
+
+  currentExitCondition->reset();
+  pid->reset();
 
   do {
     const float liftHeightIn = getLiftHeight(true);
     const float delta = height - liftHeightIn;
-    logger.info("Lift Height In: %.1f", liftHeightIn);
+    currentExitCondition->update(delta);
 
-    if (fabs(delta) <= 0.5) break;
+    if (fabs(delta) <= 0.5 && liftMech.get_actual_velocity() < 5) break;
     pros::delay(15);
 
-    if (height == 0) {
-      constexpr float maxLowerSpeed = 800;
+    if (height <= 0) {
+      constexpr float maxLowerSpeed = 90;
       float speedMultiplier = (liftHeightIn + maxLiftHeightIn) / maxLiftHeightIn;
-      float motorPower =
-        std::clamp((float)pow(speedMultiplier - 1, speedMultiplier * 2) * maxLowerSpeed,
-                   25.0f, maxLowerSpeed);
+      float motorPower =  
+        std::clamp((float)pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
+                   * maxLowerSpeed, 35.0f, maxLowerSpeed);
 
       liftMech.move(-motorPower);
       logger.info("Motor Power: %.1f", motorPower);
       continue;
     }
-
-    const float motorPower = liftPID.update(delta);
+    
+    const float motorPower = pid->update(delta);
+    logger.info("Motor Power: %.1f", motorPower);
     liftMech.move(motorPower);
-
-  } while (pros::millis() - startTime < timeout);
+    
+  } while (pros::millis() - startTime < timeout && !currentExitCondition->getExit());
 
   logger.info("moveLiftToPos finished. Duration: %u, Target height: %.1f, Ending height: %.1f",
               pros::millis() - startTime, height, getLiftHeight(true));
+  liftPIDActive.store(false);
   liftMech.move(0); // Clear any residual movement when movement ends expires
 }
 
@@ -216,9 +240,9 @@ void liftHandle() {
 
   const bool raising = controller.get_digital(DIGITAL_R1);
   const bool lowering = controller.get_digital(DIGITAL_R2);
-  const bool slowLower = controller.get_digital(DIGITAL_B);
+  const bool bringToFloor = controller.get_digital(DIGITAL_B);
 
-  if (!raising && !lowering && !slowLower) {
+  if (!raising && !lowering && !bringToFloor) {
     liftManualActive = false;
     liftManualPower = 0;
     liftScoreMacro();
@@ -241,9 +265,8 @@ void liftHandle() {
     const float speedFactor = std::clamp(distanceToTop / liftSlowdownDistance, 0.0f, 1.0f);
     targetPower = liftRaiseMinPower +
         (liftRaiseMaxPower - liftRaiseMinPower) * speedFactor;
-  } else if (slowLower) {
-    liftMech.set_current_limit_all(1100);
-    liftMech.move(slewLiftPower(-127, elapsedSeconds));
+  } else if (bringToFloor) {
+    moveLiftToPos(0, 0);
     return;
   }
   liftMech.move(slewLiftPower(targetPower, elapsedSeconds));

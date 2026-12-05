@@ -29,7 +29,7 @@ pros::Motor claw(
 );
 
 pros::Motor toggle(
-  4,
+  15,
   pros::v5::MotorGears::green, // 5.5w motor
   pros::v5::MotorUnits::degrees
 );
@@ -103,10 +103,26 @@ lemlib::Chassis chassis(
   sensors
 );
 
-lemlib::PID liftPID(
+lemlib::PID liftRaisePID(
+  8.25,
+  0.12,
+  15,
   5,
-  0,
+  false
+);
+
+// lemlib::PID liftRaisePID(
+//   4.25,
+//   0.15,
+//   30,
+//   0,
+//   false
+// );
+
+lemlib::PID liftLowerPID(
   2,
+  0.1,
+  15,
   0,
   false
 );

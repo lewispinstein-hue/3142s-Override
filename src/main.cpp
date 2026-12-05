@@ -164,7 +164,7 @@ void captureBoomerang(const char* runId,
         runId, static_cast<unsigned long>(pros::millis() - started),
         end.x, end.y, end.theta
     );
-    logger.info("A:KDUHQ:IDH");
+
     pros::delay(1000); // Capture any remaining drift.
 
     lPID.setActive(false);
@@ -183,13 +183,13 @@ void opcontrol() {
   // pros::delay(1000);
   // chassis.moveToPoint(36, 36, 10000);
   // MotionViewAuton();
-  moveLiftToPos(0, 10000, true);
+  
   while (true) {
     liftHandle();
     controllerClawHandle();
     handleToggle();
     control::updateDrive(config);
-
+    if (controller.get_digital_new_press(DIGITAL_UP)) moveLiftToPos(35, 10000, true);
     pros::delay(10);
 
   }

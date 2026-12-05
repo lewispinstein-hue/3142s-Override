@@ -109,8 +109,8 @@ void initializeDebugWatches() {
           })}
   };
   pages[2].watches = {
-      {"PID output", logger.watch("Lift PID output", LogLevel::INFO,
-          WatchMode::onInterval, 20_mvMs, [] { return liftPID.getOutput(); })},
+      {"Lift Raise PID", logger.watch("Lift PID output", LogLevel::INFO,
+          WatchMode::onInterval, 20_mvMs, [] { return liftRaisePID.getOutput(); })},
       {"Downward speed (RPM)", logger.watch("Score down speed (RPM)", LogLevel::INFO,
           WatchMode::onInterval, 20_mvMs, [] { return getScoreSample().downwardSpeed; })},
       {"Sample current (mA)", logger.watch("Score current (mA)", LogLevel::INFO,
