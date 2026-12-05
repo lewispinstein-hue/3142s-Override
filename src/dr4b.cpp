@@ -56,7 +56,7 @@ float getLiftHeight(bool inches = false) {
 }
 
 std::optional<uint32_t> lastScoreMs;
-constexpr uint32_t kScoreCooldownMs = 200; // Debounce between successful scores
+constexpr uint32_t kScoreCooldownMs = 750; // Debounce between successful scores
 
 pros::MutexVar<ScoreSample> latestScoreSample;
 
@@ -106,11 +106,13 @@ bool updateScoreLift() {
   if (scoreAttempt.previousSample && scoreAttempt.previousSample->downwardSpeed > 0) {
     const auto& previous = *scoreAttempt.previousSample;
     const bool velocitySpike =
-        previous.downwardSpeed - sample.downwardSpeed > previous.downwardSpeed * 0.075;
-    const bool ampSpike = sample.current - previous.current > previous.current * 0.125;
+        previous.downwardSpeed - sample.downwardSpeed > previous.downwardSpeed * 0.5;
+    bool ampSpike = sample.current - previous.current > previous.current * 0.355;
+    if (previous.current <= 500) ampSpike = false;
+
     const float previousProduct = previous.downwardSpeed * previous.current;
     const float currentProduct = sample.downwardSpeed * sample.current;
-    const bool productDrop = previousProduct - currentProduct > previousProduct * 0.13;
+    const bool productDrop = previousProduct - currentProduct > previousProduct * 0.5;
 
     if (velocitySpike && (ampSpike || productDrop)) {
       scoreAttempt.contactDetected = true;
@@ -171,7 +173,7 @@ void liftScoreMacro(uint32_t timeoutMs) {
     if (timeoutMs == 0) return;
 
     if (elapsed >= timeoutMs) break;
-    pros::delay(std::min<uint32_t>(10, timeoutMs - elapsed));
+    pros::delay(std::min<uint32_t>(25, timeoutMs - elapsed));
   } while (pros::millis() - start < timeoutMs);
 
   scoreAttempt = {};
