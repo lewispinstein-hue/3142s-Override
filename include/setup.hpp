@@ -32,6 +32,7 @@ enum class ToggleState {
 void handleToggle();
 ToggleState getToggleState();
 void setToggleState(ToggleState state);
+void spinToggle(int degrees);
 
 extern pros::MotorGroup liftMech;
 extern pros::Motor claw;
@@ -67,17 +68,12 @@ void setClawState(ClawState state);
 ClawState getClawState();
 void setClawAction(ClawState action);
 
-
-enum class LiftHeightSteps {
-  MatchLoad, /* Height to pick up from match load */
-  Floor = MatchLoad, /* Height to pick up from floor */
-  AllianceGoalEmpty, /* Height to drop pins into alliance goal */
-  NeutralGoalEmpty,  /* Height to drop pins into neutral goal */
-  NeutralGoal1,      /* Height to drop pins into neutral/alliance goal with 1 pin */
-  NeutralGoal2,      /* Height to drop pins into neutral/alliance goal with 2 pins */
-  NeutralGoal3,      /* Height to drop pins into neutral/alliance goal with 3 pins */
-  NeutralGoal4       /* Height to drop pins into neutral/alliance goal with 4 pins */
-};
+constexpr float CUP_HEIGHT = 6.5;
+constexpr float PIN_HEIGHT = 6.5;
+constexpr float ALLIANCE_GOAL_HEIGHT = 0;
+constexpr float NEUTRAL_GOAL_HEIGHT = 2.5; // FIND REAL VALUE
+constexpr float CENTER_GOAL_HEIGHT = 5.5;
+constexpr float SAFETY_HEIGHT_MARGIN = 4;
 
 // Encoder degrees after initializeLiftHeight() homes and tares at the TOP.
 constexpr float liftStartingHeight = -210;

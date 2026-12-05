@@ -189,7 +189,12 @@ void opcontrol() {
     controllerClawHandle();
     handleToggle();
     control::updateDrive(config);
-    if (controller.get_digital_new_press(DIGITAL_UP)) moveLiftToPos(15, 10000, true);
+    if (controller.get_digital_new_press(DIGITAL_UP)){
+moveLiftToPos(
+ALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + SAFETY_HEIGHT_MARGIN,
+1000, true); // height in "
+    }
+
     pros::delay(10);
 
   }

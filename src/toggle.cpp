@@ -13,6 +13,12 @@ void handleToggle() {
   }
 }
 
+void spinToggle(int degrees) {
+  // Convert degrees into motor ticks
+  const int normDeg = degrees * (36/12);
+  toggle.move_relative(normDeg, 200);
+}
+
 ToggleState getToggleState() {
   return currentToggleState.load();
 }

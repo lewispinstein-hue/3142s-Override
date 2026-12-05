@@ -155,7 +155,7 @@ class Motor : public AbstractMotor, public Device {
 	 * }
 	 * \endcode
 	 */
-	std::int32_t move_absolute(const double position, const std::int32_t velocity) const;
+	std::int32_t 	move_absolute(const double position, const std::int32_t velocity) const;
 
 	/**
 	 * Sets the relative target position for the motor to move to.
