@@ -57,7 +57,10 @@ void disabled() {}
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-void competition_initialize() {}
+void competition_initialize() {
+  auto& logger = mvlib::Logger::getInstance();
+  logger.setLogToTerminal(false);
+}
 
 /**
  * Runs the user autonomous code. This function will be started in its own task
@@ -177,12 +180,6 @@ void captureBoomerang(const char* runId,
 void opcontrol() {
   uint32_t startTime = pros::millis();
   auto& logger = mvlib::Logger::getInstance();
-
-  // pros::delay(2000);
-  // chassis.turnToHeading(359, 10000, {.direction = AngularDirection::CW_CLOCKWISE});
-  // pros::delay(1000);
-  // chassis.moveToPoint(36, 36, 10000);
-  // MotionViewAuton();
   
   while (true) {
     liftHandle();
@@ -191,11 +188,9 @@ void opcontrol() {
     control::updateDrive(config);
     if (controller.get_digital_new_press(DIGITAL_UP)){
 moveLiftToPos(
-ALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + SAFETY_HEIGHT_MARGIN,
+ALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + CUP_HEIGHT + SAFETY_HEIGHT_MARGIN,
 1000, true); // height in "
     }
-
     pros::delay(10);
-
   }
 }

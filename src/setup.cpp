@@ -23,7 +23,7 @@ pros::MotorGroup liftMech(
 );
 
 pros::Motor claw(
-  15,
+  -20,
   pros::v5::MotorGears::red,
   pros::v5::MotorUnits::degrees
 );
