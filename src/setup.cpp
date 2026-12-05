@@ -112,9 +112,9 @@ lemlib::PID liftRaisePID(
 );
 
 lemlib::PID liftLowerPID(
-  2,
+  1.75,
   0.1,
-  15,
+  37.5,
   0,
-  false
+  true
 );

@@ -72,7 +72,10 @@ bool updateScoreLift() {
   static auto& logger = mvlib::Logger::getInstance();
 
   if (lastScoreMs) {
-    if (pros::millis() - *lastScoreMs < kScoreCooldownMs) return false;
+    if (pros::millis() - *lastScoreMs < kScoreCooldownMs) {
+      liftMech.move(0);
+      return false;
+    }
     lastScoreMs.reset();
   }
 
@@ -140,9 +143,10 @@ void liftScoreMacro(uint32_t timeoutMs) {
   }
 
   liftMoveStep.reset();
-  liftPIDActive.store(true);
   const auto start = pros::millis();
   if (timeoutMs != 0) {
+    // Only a continuous controller owns the lift between driver-loop calls.
+    liftPIDActive.store(true);
     scoreAttempt = {};
     liftMech.move_velocity(0);
   }
@@ -159,14 +163,12 @@ void liftScoreMacro(uint32_t timeoutMs) {
       openClaw();
       lastScoreMs = pros::millis();
       scoreAttempt = {};
+      if (timeoutMs != 0) liftPIDActive.store(false);
       mvlib::Logger::getInstance().info("Score macro finished scoring");
       return;
     }
 
-    if (timeoutMs == 0) {
-      liftPIDActive.store(false);
-      return;
-    }
+    if (timeoutMs == 0) return;
 
     if (elapsed >= timeoutMs) break;
     pros::delay(std::min<uint32_t>(10, timeoutMs - elapsed));
@@ -231,11 +233,14 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
       motorPower =
         -std::clamp((float)pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
                    * maxLowerSpeed, 35.0f, maxLowerSpeed);
-    } else {
+    logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
+                   * maxLowerSpeed);
+                  } else {
       motorPower = pid->update(delta);
     }
 
-    logger.info("Motor Power: %.1f", motorPower);
+    // logger.info("Motor Power: %.1f", motorPower);
+    
     liftMech.move(motorPower);
 
     if (timeout == 0) {
@@ -245,7 +250,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
 
     const auto elapsed = pros::millis() - startTime;
     if (elapsed >= timeout) break;
-    pros::delay(std::min<uint32_t>(15, timeout - elapsed));
+    pros::delay(std::min<uint32_t>(10, timeout - elapsed));
   } while (pros::millis() - startTime < timeout && !currentExitCondition->getExit());
 
   logger.info("moveLiftToPos finished. Duration: %u, Target height: %.1f, Ending height: %.1f",
