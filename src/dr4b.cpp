@@ -217,7 +217,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
     pid = initialDelta < 0 ? &liftLowerPID : &liftRaisePID;
     currentExitCondition->reset();
     pid->reset();
-    if (timeout == 0) liftMoveStep = LiftMoveStep {height, pid, currentExitCondition};
+    if (timeout == 0) liftMoveStep = LiftMoveStep{height, pid, currentExitCondition};
   }
 
   do {
@@ -231,18 +231,15 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
     float motorPower;
     if (height <= 0) {
       constexpr float maxLowerSpeed = 90;
-      float speedMultiplier = (liftHeightIn + maxLiftHeightIn) / maxLiftHeightIn;
+      float speedMultiplier = liftHeightIn / maxLiftHeightIn;
       motorPower =
-        -std::clamp((float)pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
-                   * maxLowerSpeed, 35.0f, maxLowerSpeed);
-    logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier - 1), speedMultiplier * 2)
-                   * maxLowerSpeed);
-                  } else {
+        -std::clamp((float)pow(fabs(speedMultiplier), 0.7) * maxLowerSpeed,
+                    35.0f, maxLowerSpeed);
+       logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier), 0.7) * maxLowerSpeed);
+    } else {
       motorPower = pid->update(delta);
     }
 
-    // logger.info("Motor Power: %.1f", motorPower);
-    
     liftMech.move(motorPower);
 
     if (timeout == 0) {
