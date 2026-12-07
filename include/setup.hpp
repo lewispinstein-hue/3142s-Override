@@ -40,7 +40,7 @@ extern pros::Motor claw;
 void liftHandle();
 void initializeLiftHeight();
 // Zero runs one step gated by A. A positive timeout in milliseconds runs without A.
-void liftScoreMacro(uint32_t timeoutMs = 0);
+void liftScoreMacro(uint32_t timeoutMs, bool fromOpcontrol = false);
 
 struct ScoreSample {
   float downwardSpeed = 0;
@@ -73,7 +73,7 @@ constexpr float PIN_HEIGHT = 6.5;
 constexpr float ALLIANCE_GOAL_HEIGHT = 0;
 constexpr float NEUTRAL_GOAL_HEIGHT = 2.5; // FIND REAL VALUE
 constexpr float CENTER_GOAL_HEIGHT = 5.5;
-constexpr float SAFETY_HEIGHT_MARGIN = 4;
+constexpr float SAFETY_HEIGHT_MARGIN = 10;
 
 // Encoder degrees after initializeLiftHeight() homes and tares at the TOP.
 constexpr float liftStartingHeight = -210;
@@ -86,9 +86,9 @@ extern lemlib::PID liftLowerPID;
 // A positive timeout runs until completion or timeout, optionally in a task.
 void moveLiftToPos(float height, uint32_t timeout = UINT32_MAX, bool async = false);
 
-// Manual lift tuning. Slow down over the final 400 motor degrees of travel.
-constexpr float liftSlowdownDistance = 400;
-constexpr float liftRaiseMaxPower = 120;
+// Manual lift tuning. Slow down over the final 50 motor degrees of travel.
+constexpr float liftSlowdownDistance = 80;
+constexpr float liftRaiseMaxPower = 127;
 constexpr float liftRaiseMinPower = 60;
 constexpr float liftLowerPower = -80;
 // Motor power units per second (0 disables slew for that direction).
@@ -97,4 +97,5 @@ constexpr float liftRaiseSlew = 400;
 constexpr float liftLowerSlew = 600;
 
 
-extern void RightSideMatch();
+extern void RightMatch();
+extern void LeftMatch();

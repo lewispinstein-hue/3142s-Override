@@ -137,8 +137,8 @@ float getLiftHeightInches() {
   return getLiftHeight(true);
 }
 
-void liftScoreMacro(uint32_t timeoutMs) {
-  if (timeoutMs == 0 && !controller.get_digital(DIGITAL_A)) {
+void liftScoreMacro(uint32_t timeoutMs, bool fromOpcontrol) {
+  if (timeoutMs == 0 && !fromOpcontrol) {
     scoreAttempt = {};
     if (!liftPIDActive.load()) liftMech.move(0);
     return;
@@ -202,7 +202,7 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
 
   const uint32_t startTime = pros::millis();
   height = std::clamp(height, 0.0f, maxLiftHeightIn);
-  if (height == 0) height = -1.5; // Final few inches can be between motor ticks; overshoot
+  if (height == 0) height = -2.5; // Final few inches can be between motor ticks; overshoot
 
   if (timeout == 0 && liftMoveStep && liftMoveStep->target == height) {
     currentExitCondition = liftMoveStep->exitCondition;
@@ -233,9 +233,9 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
       constexpr float maxLowerSpeed = 90;
       float speedMultiplier = liftHeightIn / maxLiftHeightIn;
       motorPower =
-        -std::clamp((float)pow(fabs(speedMultiplier), 0.7) * maxLowerSpeed,
-                    35.0f, maxLowerSpeed);
-       logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier), 0.7) * maxLowerSpeed);
+        -std::clamp((float)pow(fabs(speedMultiplier), 0.5) * maxLowerSpeed,
+                    40.0f, maxLowerSpeed);
+       logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier), 0.5) * maxLowerSpeed);
     } else {
       motorPower = pid->update(delta);
     }
@@ -275,7 +275,8 @@ void liftHandle() {
   if (!raising && !lowering && !bringToFloor) {
     liftManualActive = false;
     liftManualPower = 0;
-    liftScoreMacro();
+    if (controller.get_digital(DIGITAL_A)) liftScoreMacro(0, true);
+    else if (!controller.get_digital(DIGITAL_L2)) liftMech.move(0);
     return;
   }
   liftManualActive = true;
@@ -303,7 +304,7 @@ void liftHandle() {
 }
 
 void initializeLiftHeight() {
-  liftMech.move_voltage(7000);
+  liftMech.move_voltage(12000);
   pros::delay(100); // let lift start moving
 
   while (liftMech.get_actual_velocity(0) > 5) {

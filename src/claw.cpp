@@ -23,12 +23,13 @@ void openClaw() {
   claw.move_velocity(-kClawOpenVelocity);
   pros::delay(kClawOpenTimeMs);
   claw.move_voltage(-kClawKeepOpenPower);
-  
+  claw.set_current_limit(1200);
   setClawState(ClawState::OPEN);
 }
 
 void closeClaw() {
   // Normal closing remains strong and continuous to retain objects.
+  claw.set_current_limit(1100);
   claw.move_voltage(kClawCloseVoltage);
   setClawState(ClawState::CLOSED);
 }
@@ -54,18 +55,26 @@ void controllerClawHandle() {
     if (getClawState() == ClawState::CLOSED) {
       setClawAction(ClawState::OPEN);
       return;
+    } else if (getClawState() == ClawState::OPEN) {
+      setClawAction(ClawState::RELAXED);
+      return;
     }
     setClawAction(ClawState::OPEN);
     
-    pros::Task closeClawTask{[=] {
+    pros::Task closeClawTask{[=]() {
       pros::delay(100);
       if (!controller.get_digital(DIGITAL_L2)) {
         // Button released right after click, keep open
         return;
       }
-      while (controller.get_digital(DIGITAL_L2)) pros::delay(10);
-      claw.move_voltage(9000);
+      while (controller.get_digital(DIGITAL_L2)) {
+        liftMech.move(-50);
+        pros::delay(10);
+      }
+      claw.move_voltage(kClawCloseVoltage);
       setClawState(ClawState::CLOSED);
+      pros::delay(100);
+      liftMech.move(0);
     }};
 
   } else if (controller.get_digital_new_press(DIGITAL_L1)) {

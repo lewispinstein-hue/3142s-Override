@@ -13,9 +13,10 @@ void captureBoomerang(const char* runId,
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-  leftDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
-  rightDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
+  leftDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
+  rightDrivetrain.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
   claw.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  toggle.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
   initializeLiftHeight();
   auto& logger = mvlib::Logger::getInstance();
 
@@ -74,7 +75,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
-
+  RightMatch();
 }
 
 /**
@@ -180,17 +181,13 @@ void captureBoomerang(const char* runId,
 void opcontrol() {
   uint32_t startTime = pros::millis();
   auto& logger = mvlib::Logger::getInstance();
-  
+
   while (true) {
     liftHandle();
     controllerClawHandle();
     handleToggle();
     control::updateDrive(config);
-    if (controller.get_digital_new_press(DIGITAL_UP)){
-moveLiftToPos(
-ALLIANCE_GOAL_HEIGHT + PIN_HEIGHT + CUP_HEIGHT + SAFETY_HEIGHT_MARGIN,
-1000, true); // height in "
-    }
+ 
     pros::delay(10);
   }
 }

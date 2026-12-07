@@ -23,13 +23,13 @@ pros::MotorGroup liftMech(
 );
 
 pros::Motor claw(
-  -20,
+  -15,
   pros::v5::MotorGears::red,
   pros::v5::MotorUnits::degrees
 );
 
 pros::Motor toggle(
-  15,
+  20,
   pros::v5::MotorGears::green, // 5.5w motor
   pros::v5::MotorUnits::degrees
 );
@@ -112,7 +112,7 @@ lemlib::PID liftRaisePID(
 );
 
 lemlib::PID liftLowerPID(
-  1.75,
+  2.25,
   0.1,
   37.5,
   0,
