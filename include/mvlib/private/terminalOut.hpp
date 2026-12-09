@@ -55,9 +55,11 @@ int8_t packTelemetryVelocity(double velocity);
 // Optimized Packets
 struct __attribute__((packed)) PosePacket {
   uint16_t timestamp;
-  float x, y;
+  float x;
+  float y;
   uint16_t theta;
-  int8_t leftVel, rightVel;
+  int8_t leftVel;
+  int8_t rightVel;
 };
 
 /**
@@ -70,9 +72,11 @@ struct __attribute__((packed)) PosePacket {
  */
 struct __attribute__((packed)) PoseRawVelocityPacket {
   uint16_t timestamp;
-  float x, y;
+  float x;
+  float y;
   uint16_t theta;
-  float leftVel, rightVel;
+  float leftVel;
+  float rightVel;
 };
 
 struct __attribute__((packed)) WaypointCreatedPacket {
@@ -155,8 +159,8 @@ private:
 
   std::atomic<LogLevel> m_minLevel;
   std::unique_ptr<pros::Task> m_transmitHandleTask = nullptr;
-  void writeFrameDirect(const uint8_t* data, size_t len);
-  bool transmit(uint8_t header, const uint8_t* data,
+  void writeFrameDirect(const uint8_t *data, size_t len);
+  bool transmit(uint8_t header, const uint8_t *data,
                 size_t len); // Use raw header
 };
 } // namespace detail
