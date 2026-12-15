@@ -82,9 +82,19 @@ constexpr float liftMaxHeight = 0;
 // Lift is only ever raised using PID, so only one is needed
 extern lemlib::PID liftRaisePID;
 extern lemlib::PID liftLowerPID;
+
+struct LiftMoveParams {
+  float minSpeed = 0;
+  float maxSpeed = 127;
+  float minLowerSpeed = 40;
+  float earlyExitRange = 0;
+  float maxDelta = 0.5;
+};
+
 // Zero performs one immediate step. Repeat calls to continue the move.
 // A positive timeout runs until completion or timeout, optionally in a task.
-void moveLiftToPos(float height, uint32_t timeout = UINT32_MAX, bool async = false);
+void moveLiftToPos(float height, uint32_t timeout,
+                   LiftMoveParams params = {}, bool async = false);
 
 // Manual lift tuning. Slow down over the final 50 motor degrees of travel.
 constexpr float liftSlowdownDistance = 80;

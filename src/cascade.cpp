@@ -181,17 +181,18 @@ void liftScoreMacro(uint32_t timeoutMs, bool fromOpcontrol) {
   liftMech.move_velocity(0);
 }
 
-lemlib::ExitCondition liftLowerStall(0.35, 250);
+lemlib::ExitCondition liftGenericStall(0.1, 100);
+lemlib::ExitCondition liftLowerStall(0.35, 200);
 lemlib::ExitCondition liftPIDRaiseStall(0.2, 250);
 lemlib::ExitCondition liftPIDLowerStall(0.75, 250);
 
-void moveLiftToPos(float height, uint32_t timeout, bool async) {
+void moveLiftToPos(float height, uint32_t timeout, LiftMoveParams params, bool async) {
   static auto& logger = mvlib::Logger::getInstance();
   liftPIDActive.store(true);
 
   if (async && timeout != 0) {
     pros::Task _([=]() {
-      moveLiftToPos(height, timeout, false);
+      moveLiftToPos(height, timeout, params, false);
     });
     pros::delay(10); // delay to give the task time to start
     return;
@@ -202,7 +203,6 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
 
   const uint32_t startTime = pros::millis();
   height = std::clamp(height, 0.0f, maxLiftHeightIn);
-  if (height == 0) height = -2.5; // Final few inches can be between motor ticks; overshoot
 
   if (timeout == 0 && liftMoveStep && liftMoveStep->target == height) {
     currentExitCondition = liftMoveStep->exitCondition;
@@ -210,12 +210,13 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
   } else {
     liftMoveStep.reset();
     const float initialDelta = height - getLiftHeight(true);
-    if (height <= 0) currentExitCondition = &liftLowerStall;
+    if (initialDelta <= 0) currentExitCondition = &liftLowerStall;
     else if (initialDelta > 0) currentExitCondition = &liftPIDLowerStall;
     else currentExitCondition = &liftPIDRaiseStall;
 
     pid = initialDelta < 0 ? &liftLowerPID : &liftRaisePID;
     currentExitCondition->reset();
+    liftGenericStall.reset();
     pid->reset();
     if (timeout == 0) liftMoveStep = LiftMoveStep{height, pid, currentExitCondition};
   }
@@ -224,22 +225,22 @@ void moveLiftToPos(float height, uint32_t timeout, bool async) {
     const float liftHeightIn = getLiftHeight(true);
     const float delta = height - liftHeightIn;
     currentExitCondition->update(delta);
+    liftGenericStall.update(delta);
 
     if (currentExitCondition->getExit() ||
-        (fabs(delta) <= 0.5 && fabs(liftMech.get_actual_velocity()) < 5)) break;
+        liftGenericStall.getExit() ||
+        (fabs(delta) <= params.maxDelta && fabs(liftMech.get_actual_velocity()) < 5)) break;
 
     float motorPower;
     if (height <= 0) {
-      constexpr float maxLowerSpeed = 90;
       float speedMultiplier = liftHeightIn / maxLiftHeightIn;
-      motorPower =
-        -std::clamp((float)pow(fabs(speedMultiplier), 0.5) * maxLowerSpeed,
-                    40.0f, maxLowerSpeed);
-       logger.info("Motor Power Raw %.1f", pow(fabs(speedMultiplier), 0.5) * maxLowerSpeed);
+      motorPower = -pow(fabs(speedMultiplier), 0.5) * params.minLowerSpeed;
     } else {
       motorPower = pid->update(delta);
     }
 
+    logger.info("Motor Power Raw %.1f", motorPower);
+    motorPower = std::clamp(motorPower, params.minSpeed, params.maxSpeed);
     liftMech.move(motorPower);
 
     if (timeout == 0) {
