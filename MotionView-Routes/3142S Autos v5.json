@@ -563,7 +563,7 @@
     }
   ],
   "planned-code-export": {
-    "header": "#include \"setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
+    "header": "#include \"./../include/setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
     "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
     "target": "project",
     "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
@@ -857,7 +857,7 @@
         }
       ],
       "planned-code-export": {
-        "header": "#include \"setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
+        "header": "#include \"./../include/setup.hpp\"\nvoid RightMatch() {\nauto& logger = mvlib::Logger::getInstance();",
         "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
         "target": "project",
         "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"
@@ -1378,7 +1378,7 @@
         }
       ],
       "planned-code-export": {
-        "header": "#include \"setup.hpp\"\nvoid Skills() {\nauto& logger = mvlib::Logger::getInstance();",
+        "header": "#include \"./../include/setup.hpp\"\nvoid Skills() {\nauto& logger = mvlib::Logger::getInstance();",
         "footer": "chassis.waitUntilDone();\npros::delay(100);\nreturn;\n}\n",
         "target": "custom",
         "path": "/Users/David/Documents/PROS-Projects/3142s-Override/src/autonomous.cpp"

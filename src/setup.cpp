@@ -1,4 +1,4 @@
-#include "setup.hpp"
+#include "./../include/setup.hpp"
 
 // MotorGroups are {front, middle, back}
 pros::MotorGroup leftDrivetrain(
